@@ -1,118 +1,63 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { X, Mouse } from "lucide-react";
-import { layers, narratives } from "../data/network";
-import { projects, otherProjects, contactLinks } from "../data/catalog";
+import { layers } from "../data/network";
+import { projects, otherProjects } from "../data/catalog";
 import { goToNeuron, useJourney } from "./store";
-import Study from "./Study";
-export default function Details() {
-  const selection = useJourney((s) => s.selection),
-    select = useJourney((s) => s.select),
-    tech = useJourney((s) => s.tech),
-    setTech = useJourney((s) => s.setTech);
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement;
-    const d = dialog.current;
-    d?.show();
-    d?.querySelector("button")?.focus({ preventScroll: true });
-    return () => {
-      d?.close();
-      if (prev instanceof HTMLElement) prev.focus({ preventScroll: true });
-    };
-  }, []);
-  if (!selection) return null;
-  const { layer, index } = selection,
-    n = layers[layer].nodes[index];
-  const connected = tech
+export default function Details({
+  index,
+  active,
+}: {
+  index: number;
+  active: boolean;
+}) {
+  const { tech, setTech } = useJourney();
+  const node = layers[2].nodes[index],
+    filter = active ? tech : null;
+  const names = filter
     ? [...projects, ...otherProjects]
         .filter((p) =>
-          p.stack.some((s) => s.toLowerCase() === tech.toLowerCase()),
+          p.stack.some((t) => t.toLowerCase() === filter.toLowerCase()),
         )
         .map((p) => p.name)
-    : n.links;
+    : node.links;
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="detail-title"
-      className="drawer"
-      onCancel={() => select(null)}
-    >
-      <div className="panel" key={n.name}>
-        <div className="panel-head">
-          <small>
-            {layers[layer].label.toUpperCase()} / NEURON{" "}
-            {String(index + 1).padStart(2, "0")}
-          </small>
-          <button aria-label="Close neuron" onClick={() => select(null)}>
-            <X size={20} />
+    <>
+      <h3>Technologies</h3>
+      <div className="technology-list">
+        {node.items.map((t) => (
+          <button
+            key={t}
+            aria-pressed={filter === t}
+            onClick={() => {
+              if (!active) goToNeuron(2, index);
+              setTech(filter === t ? null : t);
+            }}
+          >
+            {t}
           </button>
-        </div>
-        <h2 id="detail-title">{n.name}</h2>
-        {layer === 3 ? (
-          <Study name={n.name} />
-        ) : layer === 2 ? (
-          <>
-            <p>{narratives[index]}</p>
-            <div className="chips">
-              {n.items.map((t) => (
-                <button
-                  key={t}
-                  aria-pressed={tech === t}
-                  onClick={() => setTech(tech === t ? null : t)}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-            <h3>{tech ? "Projects using " + tech : "Connected projects"}</h3>
-            <div className="chips">
-              {connected.length ? (
-                connected.map((name) => {
-                  const i = layers[3].nodes.findIndex((v) => v.name === name);
-                  const other = otherProjects.find((p) => p.name === name);
-                  return i >= 0 ? (
-                    <button key={name} onClick={() => goToNeuron(3, i)}>
-                      {name}
-                    </button>
-                  ) : other ? (
-                    <a key={name} href={other.url}>
-                      {name}
-                    </a>
-                  ) : (
-                    <span key={name}>{name}</span>
-                  );
-                })
-              ) : (
-                <p>Project-level evidence is pending for this technology.</p>
-              )}
-            </div>
-          </>
-        ) : n.name === "Connect" ? (
-          <div className="reader-links">
-            {contactLinks.map((c) => (
-              <a key={c.label} href={c.url}>
-                {c.label}
-              </a>
-            ))}
-          </div>
-        ) : (
-          <>
-            <ul>
-              {n.items
-                .filter((t) => !["Resume", "Verified achievements"].includes(t))
-                .map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-            </ul>
-            {layer === 4 && <a href="/resume/">View Resume</a>}
-          </>
-        )}
-        <button className="resume-journey" onClick={() => select(null)}>
-          <Mouse size={14} />
-          Resume journey
-        </button>
+        ))}
       </div>
-    </dialog>
+      <h3>{filter ? "Projects using " + filter : "Connected projects"}</h3>
+      <div className="technology-list">
+        {names.length ? (
+          names.map((name) => {
+            const i = projects.findIndex((p) => p.name === name);
+            const other = otherProjects.find((p) => p.name === name);
+            return i >= 0 ? (
+              <button key={name} onClick={() => goToNeuron(3, i)}>
+                {name}
+              </button>
+            ) : other ? (
+              <a key={name} href={other.url}>
+                {name}
+              </a>
+            ) : (
+              <span key={name}>{name}</span>
+            );
+          })
+        ) : (
+          <span>No verified project example for this technology yet.</span>
+        )}
+      </div>
+    </>
   );
 }

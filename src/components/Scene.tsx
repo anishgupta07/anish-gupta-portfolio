@@ -44,17 +44,16 @@ function Camera() {
     aim.lerp(previous, t);
     const zoom = left === 0 ? t : 1;
     const aspect = size.width / size.height;
-    const portrait = aspect < 0.8;
-    const roll = portrait ? 1.26 : 0;
+    const portrait = window.innerWidth / window.innerHeight < 0.8;
+    const roll = portrait ? 1.26 * (1 - zoom) : 0;
     camera.up.set(Math.sin(roll), Math.cos(roll), 0);
     const wide = portrait
         ? Math.max(16, 9.2 / aspect)
         : Math.max(9.5, 17 / aspect),
-      near = aspect < 1 ? 4.9 : 4.2;
-    const distance = T.MathUtils.lerp(wide, near, zoom);
-    // Leave room for the caption beside the neuron, or below it on phones.
-    if (aspect >= 1) aim.x -= zoom * Math.min(1.8, aspect * 0.8);
-    else aim.addScaledVector(camera.up, -zoom * 0.78);
+      near = 2.6;
+    const distance =
+      T.MathUtils.lerp(wide, near, zoom) +
+      (left > 0 ? 0.65 * Math.sin(Math.PI * t) : 0);
     eye.set(aim.x - distance * 0.2, aim.y + distance * 0.13, aim.z + distance);
     camera.position.copy(eye);
     camera.lookAt(aim);
@@ -76,14 +75,14 @@ function Wires() {
             !!tech &&
             projects[e.to].stack.includes(tech)));
       [positions[e.layer][e.from], positions[e.layer + 1][e.to]].forEach(
-        (p) => {
+        (p, i) => {
           xyz.push(...p);
           const touches =
             selection &&
             ((e.layer === selection.layer && e.from === selection.index) ||
               (e.layer + 1 === selection.layer && e.to === selection.index));
-          const c = new T.Color(
-            lit || touches ? "#4b8277" : selection ? "#c9d3d1" : "#aabdb8",
+          const c = new T.Color(layers[e.layer + i].color).multiplyScalar(
+            lit || touches ? 0.83 : selection ? 0.12 : 0.43,
           );
           colors.push(c.r, c.g, c.b);
         },
@@ -119,11 +118,7 @@ function Orbits({
     selected = useJourney((s) => route[s.step - 1]),
     tech = useJourney((s) => s.tech);
   const setTech = useJourney((s) => s.setTech);
-  const focus = useJourney((s) => s.focus),
-    active = useJourney((s) => s.stage);
-  const open = selected
-    ? selected.layer === layer && selected.index === index
-    : active === layer && focus === index;
+  const open = selected?.layer === layer && selected.index === index;
   const linked =
     (selected?.layer === 3 &&
       layer === 2 &&
@@ -131,15 +126,8 @@ function Orbits({
     (layer === 3 && !!tech && projects[index].stack.includes(tech));
   const scale = useRef<T.Group>(null);
   const orbit = useRef<T.Group>(null);
-  const color = open
-    ? "#126552"
-    : linked
-      ? "#569786"
-      : selected
-        ? "#9aafab"
-        : ["#729991", "#63877e", "#4b756c", "#63877e", "#729991"][layer];
-  const stage = useJourney((s) => s.stage),
-    tmp = useMemo(() => new T.Vector3(), []);
+  const color = layers[layer].color;
+  const tmp = useMemo(() => new T.Vector3(), []);
   const skills = useMemo(
     () =>
       node.items.map((_, i): Point => {
@@ -151,14 +139,12 @@ function Orbits({
   useFrame((_, dt) => {
     if (scale.current) {
       const size = open
-        ? 1.46
+        ? 1.55
         : linked
-          ? 1.3
+          ? 1.2
           : selected?.layer === layer
-            ? 0.76
-            : stage === layer || stage === 5
-              ? 1.2
-              : 1;
+            ? 0.8
+            : 1;
       scale.current.scale.lerp(tmp.setScalar(size), Math.min(dt * 8, 1));
     }
     if (orbit.current) {
@@ -186,14 +172,16 @@ function Orbits({
           <sphereGeometry args={[0.15, 32, 20]} />
           <meshStandardMaterial
             color={color}
-            roughness={0.67}
+            emissive={color}
+            emissiveIntensity={open ? 0.6 : linked ? 0.42 : 0.22}
+            roughness={0.48}
             metalness={0.04}
           />
         </mesh>
         {open && (
           <mesh rotation={[0.3, -0.24, 0]}>
             <torusGeometry args={[0.235, 0.009, 8, 64]} />
-            <meshBasicMaterial color="#398272" />
+            <meshBasicMaterial color={color} transparent opacity={0.7} />
           </mesh>
         )}
       </group>
@@ -214,7 +202,7 @@ function Orbits({
                 position={p}
                 onClick={(e) => {
                   e.stopPropagation();
-                  useJourney.getState().select({ layer, index });
+
                   setTech(node.items[i]);
                 }}
               >

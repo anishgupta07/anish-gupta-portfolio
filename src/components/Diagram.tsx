@@ -1,4 +1,4 @@
-import { edges, positions } from "../data/network";
+import { edges, layers, positions } from "../data/network";
 export default function Diagram({
   mini = false,
   active,
@@ -22,8 +22,8 @@ export default function Diagram({
           ? "0 0 120 48"
           : active
             ? [
-                pts[active.layer][active.index][0] - 147,
-                pts[active.layer][active.index][1] - 60,
+                pts[active.layer][active.index][0] - 115,
+                pts[active.layer][active.index][1] - 72.5,
                 230,
                 145,
               ].join(" ")
@@ -42,7 +42,7 @@ export default function Diagram({
             y1={a[1]}
             x2={b[0]}
             y2={b[1]}
-            stroke="#76988e"
+            stroke={layers[e.layer].color}
             opacity={mini ? 0.36 : 0.52}
             strokeWidth={mini ? 0.55 : 0.85}
           />
@@ -55,16 +55,9 @@ export default function Diagram({
             transform={"translate(" + x + " " + y + ")"}
             onClick={() => onPick?.(l, i)}
           >
-            <circle
-              r={mini ? 2.1 : 7}
-              fill={
-                active?.layer === l && active.index === i
-                  ? "#166755"
-                  : "#71958b"
-              }
-            />
+            <circle r={mini ? 2.1 : 7} fill={layers[l].color} />
             {active?.layer === l && active.index === i && (
-              <circle r="10" fill="none" stroke="#166755" />
+              <circle r="10" fill="none" stroke={layers[l].color} />
             )}
           </g>
         )),

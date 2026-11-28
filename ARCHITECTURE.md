@@ -7,7 +7,7 @@ From this directory, use Node 22 and run `npm ci` followed by `npm run dev`. The
 
 ## Extending the journey
 
-The homepage opens directly on the interactive neural network. A light canvas, matte nodes and a single focus ring distinguish the active stop. Skill neurons link to project examples on the same camera route. A text overview at `/overview/` shares project data with the network and resume.
+The homepage opens on a dark network with a distinct color for each layer. The canvas stays above the current chapter as the visitor reads. Camera stops are measured from the natural document positions of the neuron chapters. Long case studies keep their neuron in focus while the visitor scrolls through the text. Technology filters, project examples and repository links appear inline beneath the neuron. The text overview at `/overview/` shares the same project data.
 
 Layer descriptions and neuron content live in `src/data/layers.json`. The topology generator in `src/data/network.ts` distributes each group in three dimensions and resolves capability-to-project edges by name. Update the matching project record when adding a project neuron. Camera stops and stage boundaries are shared with navigation.
 
