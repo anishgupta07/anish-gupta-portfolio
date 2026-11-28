@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { gsap } from "gsap";
@@ -15,6 +16,30 @@ const skillDescriptions = [
   "Solving more than 500 data structure and algorithm problems has shaped how I break down unfamiliar problems.",
   "Operating systems, networks and databases form the foundation of my backend work.",
   "Linear algebra, probability, statistics and optimization underpin my work in machine learning.",
+];
+const skillEvidence = [
+  ["CareerAI", "Its Android screens use Kotlin and its services use Java."],
+  ["Waymark", "Keyword and semantic results are merged into a single ranking."],
+  ["CineBook", "A database transaction protects a seat during booking."],
+  [
+    "GenomeDL",
+    "Calibration checks how closely prediction confidence matches observed results.",
+  ],
+  [
+    "Waymark",
+    "The workflow routes a question, retrieves passages and checks the answer.",
+  ],
+  [
+    "GenomeDL",
+    "A PyTorch model combines variant annotations with protein representations.",
+  ],
+  ["CineBook", "Repeated booking requests reuse the recorded result."],
+  [
+    "CineBook",
+    "Database locks coordinate bookings while Redis caches seat availability.",
+  ],
+  ["CareerAI", "Jetpack Compose screens display personalized career roadmaps."],
+  ["CareerAI", "Docker Compose starts the database and backend together."],
 ];
 export default function Journey() {
   const { step, selection, select } = useJourney();
@@ -110,25 +135,22 @@ export default function Journey() {
             ? "Find me on GitHub and LinkedIn, or get in touch by email."
             : stop.node.items[0]
     : "";
+  const evidence =
+    stop && (stop.layer === 1 || stop.layer === 2)
+      ? skillEvidence[
+          (stop.layer === 2 ? layers[1].nodes.length : 0) + stop.index
+        ]
+      : null;
   return (
     <main
       className="neuron-track"
       style={{ height: (1 + 0.85 * route.length) * 100 + "svh" }}
     >
-      <div
-        className="neuron-screen"
-        style={{ "--accent": layer?.color ?? "#bcaff5" } as React.CSSProperties}
-      >
+      <div className="neuron-screen">
         <div className="neuron-space">
-          <div className="floor" />
           {(!ready || failed) && <Diagram active={stop} onPick={goToNeuron} />}
           {!failed && (
-            <Scene
-              ready={success}
-              fail={failure}
-              compact={compact}
-              reduced={reduced}
-            />
+            <Scene ready={success} fail={failure} compact={compact} />
           )}
         </div>
         {!stop && (
@@ -155,6 +177,7 @@ export default function Journey() {
                   </button>
                 ))}
                 <a href="/recruiter/">Recruiter mode</a>
+                <Link href="/overview/">Skills overview</Link>
               </nav>
             )}
             {!selection && (
@@ -168,6 +191,21 @@ export default function Journey() {
                   </small>
                   <h1>{stop.node.name}</h1>
                   <p>{description}</p>
+                  {evidence && (
+                    <aside className="neuron-example">
+                      <button
+                        onClick={() =>
+                          goToNeuron(
+                            3,
+                            projects.findIndex((p) => p.name === evidence[0]),
+                          )
+                        }
+                      >
+                        Project example · {evidence[0]}
+                      </button>
+                      <p>{evidence[1]}</p>
+                    </aside>
+                  )}
                   {(stop.layer === 2 || stop.layer === 3) && (
                     <button className="story-link" onClick={() => select(stop)}>
                       {stop.layer === 3

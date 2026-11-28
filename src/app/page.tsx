@@ -4,7 +4,7 @@ export default function Page() {
     <>
       <Journey />
       <noscript>
-        <a href="/recruiter/">Read Anish Gupta’s portfolio</a>
+        <a href="/overview/">Read the portfolio overview</a>
       </noscript>
     </>
   );

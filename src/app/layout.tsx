@@ -3,11 +3,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Anish Gupta | The Forward Pass",
   description:
-    "Explore the engineering journey of Anish Gupta through an interactive neural network of AI, machine learning and backend projects.",
+    "Explore Anish Gupta’s AI, machine learning and backend engineering skills through project examples and engineering decisions.",
   openGraph: {
     title: "The Forward Pass — Anish Gupta",
     description:
-      "A continuously learning model. An interactive engineering portfolio.",
+      "AI and backend engineering skills, project examples and technical decisions.",
     type: "website",
   },
 };

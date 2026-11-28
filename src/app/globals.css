@@ -8,12 +8,10 @@
   top: 0;
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse at 53% 47%,
-    #17182b 0%,
-    #0b0c16 52%,
-    #080a10 90%
-  );
+  --accent: #196654;
+  color: #1e3536;
+  color-scheme: light;
+  background: #f4f7f5;
 }
 .neuron-space {
   position: absolute;
@@ -30,12 +28,9 @@
 }
 .neuron-caption {
   animation: appear 0.36s ease-out;
-  background: radial-gradient(
-    ellipse at 35% 50%,
-    #090b12f2 10%,
-    #090b12bf 55%,
-    transparent 76%
-  );
+  background: #f4f7f5f5;
+  border-left: 2px solid #88aa9e;
+  padding: 6px 0 8px 20px;
 }
 .neuron-caption small {
   color: var(--accent);
@@ -53,7 +48,7 @@
 .neuron-caption p {
   font-size: clamp(16px, 1.3vw, 21px);
   line-height: 1.55;
-  color: #d6d7e3;
+  color: #405852;
   text-wrap: pretty;
 }
 .neuron-caption .primary,
@@ -70,7 +65,7 @@
   align-items: center;
   gap: 12px;
   margin-top: 20px;
-  color: #ccceda;
+  color: #36594d;
   font: 12px var(--mono);
   letter-spacing: 0.1em;
 }
@@ -80,9 +75,9 @@
   place-items: center;
   height: 42px;
   width: 42px;
-  border: 1px solid #454452;
+  border: 1px solid #b3c6bc;
   border-radius: 50%;
-  background: #0c0d17bf;
+  background: #f5f8f6;
 }
 .journey-menu {
   position: absolute;
@@ -98,8 +93,8 @@
   display: grid;
   min-width: 200px;
   padding: 10px;
-  border: 1px solid #464451;
-  background: #13141f;
+  border: 1px solid #b3c6bc;
+  background: #fff;
   border-radius: 9px;
 }
 .journey-links > * {
@@ -112,11 +107,35 @@
   height: 1px;
   overflow: hidden;
 }
+.neuron-example {
+  margin-top: 14px;
+}
+.neuron-example button {
+  color: #17634f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 15px;
+}
+.neuron-example p {
+  font-size: 15px;
+  margin-top: 3px;
+}
+.neuron-screen .primary {
+  background: #246654;
+  color: white;
+  border-color: #246654;
+}
+.neuron-screen .reader-links a {
+  color: #226453;
+}
+.neuron-screen dialog {
+  color-scheme: dark;
+}
 .entry-focus {
   position: absolute;
   top: 16px;
   left: 18px;
-  color: white;
+  color: #1e3536;
 }
 @media (max-width: 760px) {
   .neuron-story {
@@ -124,7 +143,7 @@
     width: auto;
     transform: none;
     padding: 22px 22px max(22px, env(safe-area-inset-bottom));
-    background: linear-gradient(transparent, #090b12ef 18%);
+    background: #f4f7f5f5;
   }
   .neuron-caption {
     background: none;
