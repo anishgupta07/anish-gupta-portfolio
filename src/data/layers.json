@@ -1,0 +1,319 @@
+[
+  {
+    "title": "Origins",
+    "label": "Input",
+    "color": "#57e6ed",
+    "story": "Every intelligent system begins with an input. Mine began with curiosity.",
+    "nodes": [
+      {
+        "name": "Education",
+        "items": [
+          "B.Tech in Electronics and Computer Science",
+          "Ramdeobaba University",
+          "Academic background"
+        ],
+        "links": []
+      },
+      {
+        "name": "Curiosity",
+        "items": [
+          "Artificial Intelligence",
+          "Software Engineering",
+          "Intelligent systems",
+          "Understanding how technology works"
+        ],
+        "links": []
+      },
+      {
+        "name": "Ambition",
+        "items": [
+          "AI Engineering",
+          "Reliable backend systems",
+          "Solving real-world problems",
+          "Continuous learning"
+        ],
+        "links": []
+      }
+    ]
+  },
+  {
+    "title": "Foundations",
+    "label": "Hidden 01",
+    "color": "#588cff",
+    "story": "Before building intelligence, I learned how to think, solve and engineer.",
+    "nodes": [
+      {
+        "name": "Programming",
+        "items": [
+          "Java",
+          "Python",
+          "Kotlin",
+          "C",
+          "TypeScript",
+          "Object-oriented programming"
+        ],
+        "links": []
+      },
+      {
+        "name": "Problem Solving",
+        "items": [
+          "500+ DSA problems solved",
+          "Algorithms",
+          "Data structures",
+          "Pattern recognition",
+          "LeetCode"
+        ],
+        "links": []
+      },
+      {
+        "name": "Computer Science",
+        "items": [
+          "Operating systems",
+          "Computer networks",
+          "Database management",
+          "Software architecture"
+        ],
+        "links": []
+      },
+      {
+        "name": "Mathematical Foundations",
+        "items": [
+          "Linear algebra",
+          "Probability",
+          "Statistics",
+          "Optimization",
+          "Machine learning mathematics"
+        ],
+        "links": []
+      }
+    ]
+  },
+  {
+    "title": "Capabilities",
+    "label": "Hidden 02",
+    "color": "#a58aff",
+    "story": "Knowledge becomes powerful when it transforms into engineering capabilities.",
+    "nodes": [
+      {
+        "name": "Agentic AI & Generative AI",
+        "items": [
+          "LangChain",
+          "LangGraph",
+          "Retrieval Augmented Generation",
+          "Adaptive RAG",
+          "Corrective RAG",
+          "Hybrid retrieval",
+          "FAISS",
+          "BM25",
+          "Tool calling",
+          "Human-in-the-loop",
+          "Guardrails",
+          "Structured outputs"
+        ],
+        "links": ["Waymark", "Voyagent", "NotesGen AI", "CareerAI"]
+      },
+      {
+        "name": "Machine Learning & Deep Learning",
+        "items": [
+          "PyTorch",
+          "Scikit-learn",
+          "NumPy",
+          "Pandas",
+          "Neural networks",
+          "Residual networks",
+          "Multimodal fusion",
+          "Protein language models",
+          "Model evaluation",
+          "NLP"
+        ],
+        "links": [
+          "GenomeDL",
+          "Mental Health Score",
+          "Movie Recommendation System"
+        ]
+      },
+      {
+        "name": "Backend Engineering",
+        "items": [
+          "Spring Boot",
+          "FastAPI",
+          "Flask",
+          "REST APIs",
+          "Spring Data JPA",
+          "Spring Security",
+          "JWT",
+          "WebSocket",
+          "Layered architecture",
+          "DTO patterns"
+        ],
+        "links": [
+          "CineBook",
+          "CareerAI",
+          "Waymark",
+          "NotesGen AI",
+          "Task Manager API"
+        ]
+      },
+      {
+        "name": "System Design & Databases",
+        "items": [
+          "PostgreSQL",
+          "MySQL",
+          "Redis",
+          "SQLite",
+          "Distributed locking",
+          "Optimistic locking",
+          "Pessimistic locking",
+          "Concurrency control",
+          "Caching",
+          "Idempotency",
+          "Rate limiting"
+        ],
+        "links": ["CineBook"]
+      },
+      {
+        "name": "Application Development",
+        "items": [
+          "Kotlin",
+          "Android",
+          "Jetpack Compose",
+          "MVVM",
+          "Dagger Hilt",
+          "Retrofit",
+          "Room",
+          "Firebase",
+          "React",
+          "TypeScript",
+          "Coroutines and Flow"
+        ],
+        "links": [
+          "CareerAI",
+          "Newzy",
+          "Chat App",
+          "NotesGen AI",
+          "Expense Tracker"
+        ]
+      },
+      {
+        "name": "Software Engineering & DevOps",
+        "items": [
+          "Git",
+          "GitHub",
+          "Docker",
+          "Docker Compose",
+          "Maven",
+          "Modular architecture",
+          "Testing",
+          "LangSmith",
+          "AI observability"
+        ],
+        "links": ["GenomeDL", "CineBook", "NotesGen AI", "CareerAI"]
+      }
+    ]
+  },
+  {
+    "title": "Projects",
+    "label": "Hidden 03",
+    "color": "#ef6bc9",
+    "story": "Skills are meaningful when they solve real problems.",
+    "nodes": [
+      {
+        "name": "Waymark",
+        "items": [
+          "Adaptive query routing",
+          "LangGraph workflows",
+          "Hybrid retrieval",
+          "Answer verification",
+          "RAG evaluation"
+        ],
+        "links": []
+      },
+      {
+        "name": "GenomeDL",
+        "items": [
+          "PyTorch",
+          "FusionResNet",
+          "Multimodal feature fusion",
+          "ESM-2 protein representations",
+          "Model training and evaluation",
+          "Calibration and ablation studies"
+        ],
+        "links": []
+      },
+      {
+        "name": "NotesGen AI",
+        "items": [
+          "Lecture transcription",
+          "Intelligent summarization",
+          "RAG-based tutoring",
+          "Full-stack architecture",
+          "Model rotation",
+          "Token monitoring"
+        ],
+        "links": []
+      },
+      {
+        "name": "CineBook",
+        "items": [
+          "Distributed locking",
+          "Optimistic and pessimistic concurrency",
+          "Redis caching",
+          "Idempotency",
+          "Rate limiting",
+          "Spring Boot and PostgreSQL"
+        ],
+        "links": []
+      },
+      {
+        "name": "CareerAI",
+        "items": [
+          "AI-generated career roadmaps",
+          "Resume analysis",
+          "Spring Boot",
+          "Google Gemini",
+          "Kotlin and Jetpack Compose",
+          "Secure authentication"
+        ],
+        "links": []
+      },
+      {
+        "name": "Voyagent",
+        "items": [
+          "LangChain",
+          "Mistral AI",
+          "Manual agent orchestration",
+          "Tool calling",
+          "Human-in-the-loop",
+          "Guardrails",
+          "Structured output"
+        ],
+        "links": []
+      }
+    ]
+  },
+  {
+    "title": "Output",
+    "label": "Output",
+    "color": "#51e2a5",
+    "story": "The output is not final. The model is still learning.",
+    "nodes": [
+      {
+        "name": "Professional Identity",
+        "items": [
+          "AI/ML Developer",
+          "Backend Developer",
+          "Problem Solver",
+          "Continuous Learner",
+          "Resume",
+          "Verified achievements"
+        ],
+        "links": []
+      },
+      {
+        "name": "Connect",
+        "items": ["GitHub", "LinkedIn", "Email", "Contact"],
+        "links": []
+      }
+    ]
+  }
+]
