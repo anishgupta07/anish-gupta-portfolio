@@ -1,9 +1,11 @@
 import { edges, layers, positions } from "../data/network";
 export default function Diagram({
   mini = false,
+  active,
   onPick,
 }: {
   mini?: boolean;
+  active?: { layer: number; index: number };
   onPick?: (l: number, i: number) => void;
 }) {
   const pts = positions.map((group, l) =>
@@ -15,7 +17,18 @@ export default function Diagram({
   );
   return (
     <svg
-      viewBox={mini ? "0 0 120 48" : "0 0 680 380"}
+      viewBox={
+        mini
+          ? "0 0 120 48"
+          : active
+            ? [
+                pts[active.layer][active.index][0] - 147,
+                pts[active.layer][active.index][1] - 60,
+                230,
+                145,
+              ].join(" ")
+            : "0 0 680 380"
+      }
       className={mini ? "mini-diagram" : "fallback-diagram"}
       aria-hidden="true"
     >

@@ -1,90 +1,55 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {
-  Activity,
-  Box,
-  BriefcaseBusiness,
-  ChevronDown,
-  FileText,
-  Focus,
-  Github,
-  Layers3,
-  Menu,
-  Mouse,
-  Network,
-  Orbit,
-  Play,
-  RotateCcw,
-  X,
-} from "lucide-react";
-import { layers, stageAt } from "../data/network";
+import { gsap } from "gsap";
+import { ChevronLeft, ChevronRight, Menu, RotateCcw, X } from "lucide-react";
+import { layers, narratives, route, stepFor } from "../data/network";
+import { contactLinks, projects } from "../data/catalog";
+import { goToNeuron, goToStep, motion, useJourney } from "./store";
 import Diagram from "./Diagram";
-import { jump, motion, useJourney } from "./store";
 import Details from "./Details";
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
-const nav = [
-  ["Home", -1],
-  ["About", 0],
-  ["Skills", 2],
-  ["Projects", 3],
-  ["Contact", 4],
-] as const;
-const names = ["Input", "Foundations", "Capabilities", "Projects", "Output"];
+const skillDescriptions = [
+  "I work with Java, Python, Kotlin, C and TypeScript, using object-oriented design to organize programs.",
+  "Solving more than 500 data structure and algorithm problems has shaped how I break down unfamiliar problems.",
+  "Operating systems, networks and databases form the foundation of my backend work.",
+  "Linear algebra, probability, statistics and optimization underpin my work in machine learning.",
+];
 export default function Journey() {
-  const stage = useJourney((s) => s.stage),
-    focus = useJourney((s) => s.focus),
-    selected = useJourney((s) => s.selection),
-    select = useJourney((s) => s.select);
+  const { step, selection, select } = useJourney();
+  const stop = route[step - 1],
+    layer = stop && layers[stop.layer];
   const [ready, setReady] = useState(false),
     [failed, setFailed] = useState(false),
     [compact, setCompact] = useState(false),
     [reduced, setReduced] = useState(false),
     [menu, setMenu] = useState(false);
-  const percent = useRef<HTMLSpanElement>(null),
-    rail = useRef<HTMLDivElement>(null);
+  const played = useRef(false);
   const success = useCallback(() => setReady(true), []),
     failure = useCallback(() => setFailed(true), []);
-  const move = (l: number) => {
-    select(null);
-    jump(l);
+  const move = (to: number) => {
+    played.current = true;
     setMenu(false);
+    select(null);
+    goToStep(to);
   };
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    const mq = matchMedia("(prefers-reduced-motion: reduce)"),
-      small = matchMedia("(max-width: 760px)");
+    const small = matchMedia("(max-width:760px)"),
+      pref = matchMedia("(prefers-reduced-motion:reduce)");
     const update = () => {
-      motion.reduced = mq.matches;
-      setReduced(mq.matches);
       setCompact(small.matches);
+      motion.reduced = pref.matches;
+      setReduced(pref.matches);
     };
     update();
-    mq.addEventListener("change", update);
     small.addEventListener("change", update);
+    pref.addEventListener("change", update);
     const sync = (p: number) => {
       motion.progress = p;
-      const stage = stageAt(p);
-      const bounds = [0.05, 0.2, 0.4, 0.6, 0.85, 0.966];
-      const count = layers[stage]?.nodes.length || 0;
-      const focus = count
-        ? Math.min(
-            count - 1,
-            Math.floor(
-              ((p - bounds[stage]) / (bounds[stage + 1] - bounds[stage])) *
-                count,
-            ),
-          )
-        : -1;
-      useJourney.getState().setStage(stage, focus);
-      if (rail.current) rail.current.style.transform = "scaleX(" + p + ")";
-      if (percent.current)
-        percent.current.textContent =
-          Math.round(p * 100)
-            .toString()
-            .padStart(2, "0") + "%";
+      if (p > 0) played.current = true;
+      useJourney.getState().setStep(Math.round(p * route.length));
     };
     const st = ScrollTrigger.create({
       start: 0,
@@ -97,239 +62,162 @@ export default function Journey() {
       if (e.key === "Escape") {
         select(null);
         setMenu(false);
+        return;
+      }
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.target instanceof HTMLInputElement ||
+        useJourney.getState().selection
+      )
+        return;
+      if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
+        e.preventDefault();
+        played.current = true;
+        setMenu(false);
+        goToStep(
+          useJourney.getState().step + (e.key === "ArrowRight" ? 1 : -1),
+        );
       }
     };
     window.addEventListener("keydown", key);
     return () => {
       st.kill();
-      mq.removeEventListener("change", update);
       small.removeEventListener("change", update);
+      pref.removeEventListener("change", update);
       window.removeEventListener("keydown", key);
     };
   }, [select]);
-  const layer = layers[stage],
-    accent = layer?.color || "#b9a4ff";
+  useEffect(() => {
+    if ((!ready && !failed) || reduced || played.current) return;
+    const timer = window.setTimeout(() => {
+      if (!played.current && window.scrollY === 0 && !document.hidden) {
+        played.current = true;
+        goToStep(1);
+      }
+    }, 2600);
+    return () => clearTimeout(timer);
+  }, [ready, failed, reduced]);
+  const description = stop
+    ? stop.layer === 1
+      ? skillDescriptions[stop.index]
+      : stop.layer === 2
+        ? narratives[stop.index]
+        : stop.layer === 3
+          ? projects[stop.index].summary
+          : stop.node.name === "Connect"
+            ? "Find me on GitHub and LinkedIn, or get in touch by email."
+            : stop.node.items[0]
+    : "";
   return (
-    <main className="scroll-track">
+    <main
+      className="neuron-track"
+      style={{ height: (1 + 0.85 * route.length) * 100 + "svh" }}
+    >
       <div
-        className="experience"
-        style={{ "--accent": accent } as React.CSSProperties}
+        className="neuron-screen"
+        style={{ "--accent": layer?.color ?? "#bcaff5" } as React.CSSProperties}
       >
-        <header>
-          <button className="brand" onClick={() => move(-1)}>
-            <span className="brand-icon">
-              <Orbit size={27} />
-            </span>
-            The Forward Pass<span className="brand-dot">.</span>
-          </button>
-          <nav className={menu ? "open" : ""} aria-label="Main navigation">
-            {nav.map(([t, l]) => (
-              <button
-                key={t}
-                className={
-                  stage === l ||
-                  (l === 0 && stage === 1) ||
-                  (l === 4 && stage === 5)
-                    ? "current"
-                    : ""
-                }
-                onClick={() => move(l)}
-              >
-                {t}
-              </button>
-            ))}
-            <a href="/resume/">Resume</a>
-          </nav>
-          <a className="recruit" href="/recruiter/">
-            <BriefcaseBusiness size={15} /> <span>Recruiter Mode</span>
-          </a>
-          <button
-            className="mobile-menu"
-            aria-label="Toggle navigation"
-            aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </header>
-        <div className="surface">
-          <section className="workspace">
-            <div className="copy" key={stage}>
-              <div className="eyebrow">
-                <i />{" "}
-                {stage < 0
-                  ? "MODEL INITIALIZATION"
-                  : stage === 5
-                    ? "PROPAGATION COMPLETE"
-                    : "LAYER 0" +
-                      (stage + 1) +
-                      " / " +
-                      layer.label.toUpperCase()}
-              </div>
-              {stage < 0 ? (
-                <>
-                  <h1>
-                    Anish
-                    <br />
-                    <em>Gupta</em>
-                    <span>.</span>
-                  </h1>
-                  <h2>AI/ML &amp; Backend Developer</h2>
-                  <p className="intro">
-                    From curiosity to intelligent systems.
-                  </p>
-                  <button className="primary" onClick={() => move(0)}>
-                    <Play size={16} fill="currentColor" />
-                    Begin Forward Propagation
-                  </button>
-                  <div className="secondary">
-                    <a href="/resume/">
-                      <FileText />
-                      View Resume
-                    </a>
-                    <button onClick={() => move(3)}>
-                      <Layers3 />
-                      Explore Projects
-                    </button>
-                    <a href="https://github.com/anishgupta07">
-                      <Github />
-                      GitHub
-                    </a>
-                  </div>
-                </>
-              ) : stage === 5 ? (
-                <>
-                  <h1 className="story-title">
-                    Forward Pass <em>Complete.</em>
-                  </h1>
-                  <p className="intro">
-                    Not a finished model. A continuously learning one.
-                  </p>
-                  <button className="primary" onClick={() => move(-1)}>
-                    <RotateCcw size={16} />
-                    Replay Journey
-                  </button>
-                </>
-              ) : (
-                <>
-                  <h1 className="story-title">
-                    {layer.title}
-                    <span>.</span>
-                  </h1>
-                  <p className="intro">{layer.story}</p>
-                  <div className="node-list">
-                    {layer.nodes.map((n, i) => (
-                      <button
-                        key={n.name}
-                        className={i === focus ? "focused" : undefined}
-                        onClick={() => select({ layer: stage, index: i })}
-                      >
-                        <span>{String(i + 1).padStart(2, "0")}</span>
-                        {n.name}
-                      </button>
-                    ))}
-                  </div>
-                  {stage === 3 && (
-                    <a href="/recruiter/#projects" className="text-link">
-                      Explore All Projects
-                    </a>
-                  )}
-                  {stage === 4 && (
-                    <button className="text-link" onClick={() => move(5)}>
-                      Complete Forward Pass
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-            <div className="visual">
-              <div className="scope-label">
-                <span className="signal" />
-                {stage === -1 || stage === 5
-                  ? "NETWORK OVERVIEW"
-                  : layer.title.toUpperCase() + " LAYER"}
-              </div>
-              <div className="scope-id">
-                <Focus size={14} /> 3D VIEW
-              </div>
-              <div className="viewport">
-                <div className="floor" />
-                {(!ready || failed) && (
-                  <Diagram onPick={(l, i) => select({ layer: l, index: i })} />
-                )}
-                {!failed && (
-                  <Scene
-                    ready={success}
-                    fail={failure}
-                    compact={compact}
-                    reduced={reduced}
-                  />
-                )}
-              </div>
-              <div className="visual-foot">
-                <span>
-                  <i /> {selected ? "NEURON SELECTED" : "SELECT A NEURON"}
-                </span>
-                <span className="axis">
-                  <Box size={13} /> XYZ
-                </span>
-              </div>
-            </div>
-          </section>
-          <section className="map" aria-label="Network minimap">
-            <div className="map-head">
-              <div>
-                <Network size={17} />
-                <h2>Network topology</h2>
-                <Diagram mini />
-              </div>
-              <span>
-                {String(layers.length).padStart(2, "0")} LAYERS <b>/</b>{" "}
-                {layers.reduce((sum, l) => sum + l.nodes.length, 0)} NEURONS
-              </span>
-            </div>
-            <div className="map-row">
-              {layers.map((l, i) => (
-                <button
-                  key={l.title}
-                  onClick={() => move(i)}
-                  style={{ "--color": l.color } as React.CSSProperties}
-                  className={"map-node " + (i === stage ? "active" : "")}
-                  aria-current={i === stage ? "step" : undefined}
-                >
-                  <span className="rail-dot" />
-                  <span className="map-text">
-                    <small>
-                      {l.label.startsWith("Hidden")
-                        ? l.label.toUpperCase()
-                        : "LAYER 0" + (i + 1)}
-                    </small>
-                    <strong>{names[i]}</strong>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-          <footer>
-            <span className="operational">
-              <i /> SYSTEM ONLINE{" "}
-              <span className="tagline">A continuously learning model.</span>
-            </span>
-            <button onClick={() => move(stage === 5 ? -1 : stage + 1)}>
-              <Mouse size={14} />
-              {stage === 5 ? "Replay journey" : "Scroll to propagate"}
-              <ChevronDown size={12} />
-            </button>
-            <span className="progress">
-              <Activity size={14} />
-              <span ref={percent}>00%</span>
-              <span className="meter">
-                <i ref={rail} />
-              </span>
-            </span>
-          </footer>
+        <div className="neuron-space">
+          <div className="floor" />
+          {(!ready || failed) && <Diagram active={stop} onPick={goToNeuron} />}
+          {!failed && (
+            <Scene
+              ready={success}
+              fail={failure}
+              compact={compact}
+              reduced={reduced}
+            />
+          )}
         </div>
-        {selected && <Details />}
+        {!stop && (
+          <button className="entry-focus" onClick={() => move(1)}>
+            Explore the first neuron
+          </button>
+        )}
+        {stop && layer && (
+          <>
+            <button
+              className="journey-menu"
+              aria-label="Journey navigation"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+            {menu && (
+              <nav className="journey-links" aria-label="Jump to layer">
+                <button onClick={() => move(0)}>Network overview</button>
+                {layers.map((l, i) => (
+                  <button key={l.title} onClick={() => move(stepFor(i, 0))}>
+                    {l.label} · {l.title}
+                  </button>
+                ))}
+                <a href="/recruiter/">Recruiter mode</a>
+              </nav>
+            )}
+            {!selection && (
+              <section className="neuron-story" aria-live="polite">
+                <div key={step} className="neuron-caption">
+                  <small>
+                    {layer.label} layer
+                    {stop.layer > 0 && stop.layer < 4
+                      ? " / " + layer.title
+                      : ""}
+                  </small>
+                  <h1>{stop.node.name}</h1>
+                  <p>{description}</p>
+                  {(stop.layer === 2 || stop.layer === 3) && (
+                    <button className="story-link" onClick={() => select(stop)}>
+                      {stop.layer === 3
+                        ? "Read case study"
+                        : "Explore technologies"}
+                    </button>
+                  )}
+                  {stop.node.name === "Connect" && (
+                    <div className="reader-links">
+                      {contactLinks.map((c) => (
+                        <a key={c.label} href={c.url}>
+                          {c.label}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {stop.node.name === "Resume" && (
+                    <a className="primary" href="/resume/">
+                      View resume
+                    </a>
+                  )}
+                </div>
+                <nav className="neuron-controls" aria-label="Neuron navigation">
+                  <button
+                    onClick={() => move(step - 1)}
+                    aria-label="Previous neuron"
+                  >
+                    <ChevronLeft size={19} />
+                  </button>
+                  <span>
+                    {String(step).padStart(2, "0")} / {route.length}
+                  </span>
+                  {step < route.length ? (
+                    <button
+                      onClick={() => move(step + 1)}
+                      aria-label="Next neuron"
+                    >
+                      <ChevronRight size={19} />
+                    </button>
+                  ) : (
+                    <button onClick={() => move(0)} aria-label="Replay journey">
+                      <RotateCcw size={16} />
+                    </button>
+                  )}
+                </nav>
+              </section>
+            )}
+          </>
+        )}
+        {selection && <Details />}
       </div>
     </main>
   );

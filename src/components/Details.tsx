@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { X, Mouse } from "lucide-react";
 import { layers, narratives } from "../data/network";
 import { projects, otherProjects, contactLinks } from "../data/catalog";
-import { useJourney } from "./store";
+import { goToNeuron, useJourney } from "./store";
 import Study from "./Study";
 export default function Details() {
   const selection = useJourney((s) => s.selection),
@@ -72,10 +72,7 @@ export default function Details() {
                   const i = layers[3].nodes.findIndex((v) => v.name === name);
                   const other = otherProjects.find((p) => p.name === name);
                   return i >= 0 ? (
-                    <button
-                      key={name}
-                      onClick={() => select({ layer: 3, index: i })}
-                    >
+                    <button key={name} onClick={() => goToNeuron(3, i)}>
                       {name}
                     </button>
                   ) : other ? (
@@ -91,7 +88,7 @@ export default function Details() {
               )}
             </div>
           </>
-        ) : layer === 4 && index === 1 ? (
+        ) : n.name === "Connect" ? (
           <div className="reader-links">
             {contactLinks.map((c) => (
               <a key={c.label} href={c.url}>

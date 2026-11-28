@@ -6,38 +6,30 @@
     "story": "Every intelligent system begins with an input. Mine began with curiosity.",
     "nodes": [
       {
+        "name": "Introduction",
+        "items": [
+          "I’m Anish Gupta, an AI/ML and backend developer. My curiosity about how technology works led me to intelligent systems."
+        ],
+        "links": []
+      },
+      {
         "name": "Education",
         "items": [
-          "B.Tech in Electronics and Computer Science",
-          "Ramdeobaba University",
-          "Academic background"
+          "I’m pursuing a B.Tech in Electronics and Computer Science at Ramdeobaba University."
         ],
         "links": []
       },
       {
-        "name": "Curiosity",
+        "name": "Goals",
         "items": [
-          "Artificial Intelligence",
-          "Software Engineering",
-          "Intelligent systems",
-          "Understanding how technology works"
-        ],
-        "links": []
-      },
-      {
-        "name": "Ambition",
-        "items": [
-          "AI Engineering",
-          "Reliable backend systems",
-          "Solving real-world problems",
-          "Continuous learning"
+          "I want to build intelligent applications and reliable backend systems that solve real-world problems."
         ],
         "links": []
       }
     ]
   },
   {
-    "title": "Foundations",
+    "title": "Skills",
     "label": "Hidden 01",
     "color": "#588cff",
     "story": "Before building intelligence, I learned how to think, solve and engineer.",
@@ -298,20 +290,15 @@
     "story": "The output is not final. The model is still learning.",
     "nodes": [
       {
-        "name": "Professional Identity",
-        "items": [
-          "AI/ML Developer",
-          "Backend Developer",
-          "Problem Solver",
-          "Continuous Learner",
-          "Resume",
-          "Verified achievements"
-        ],
+        "name": "Connect",
+        "items": ["GitHub", "LinkedIn", "Email", "Contact"],
         "links": []
       },
       {
-        "name": "Connect",
-        "items": ["GitHub", "LinkedIn", "Email", "Contact"],
+        "name": "Resume",
+        "items": [
+          "Explore my education, engineering projects and technical background in a printable resume."
+        ],
         "links": []
       }
     ]

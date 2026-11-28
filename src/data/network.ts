@@ -1,21 +1,12 @@
 import layers from "./layers.json";
 export { layers };
-export const stops = [0.12, 0.3, 0.49, 0.72, 0.9];
-export const anchors = [0, ...stops, 1];
-export const stageAt = (p: number) =>
-  p < 0.05
-    ? -1
-    : p < 0.2
-      ? 0
-      : p < 0.4
-        ? 1
-        : p < 0.6
-          ? 2
-          : p < 0.85
-            ? 3
-            : p < 0.966
-              ? 4
-              : 5;
+// Step zero is the wide shot. All following stops are individual neurons.
+export const route = layers.flatMap((layer, l) =>
+  layer.nodes.map((node, index) => ({ layer: l, index, node })),
+);
+export const stepFor = (layer: number, index: number) =>
+  route.findIndex((entry) => entry.layer === layer && entry.index === index) +
+  1;
 export type Point = [number, number, number];
 export const positions: Point[][] = layers.map((layer, l) =>
   layer.nodes.map((_, i) => {

@@ -4,9 +4,9 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, Line } from "@react-three/drei";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as T from "three";
-import { anchors, edges, layers, positions, type Point } from "../data/network";
+import { route, edges, layers, positions, type Point } from "../data/network";
 import { projects } from "../data/catalog";
-import { motion, useJourney } from "./store";
+import { goToNeuron, motion, useJourney } from "./store";
 const haloVertex =
   "varying vec2 vUv; void main(){vUv=uv;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);c.xy+=position.xy;gl_Position=projectionMatrix*c;}";
 const haloFragment =
@@ -44,44 +44,53 @@ const paths = layers.map((_, i) =>
 );
 function Camera() {
   const { camera, size, pointer } = useThree();
-  const selection = useJourney((s) => s.selection);
-  const target = useRef(new T.Vector3()),
-    desired = useMemo(() => new T.Vector3(), []);
-  useFrame(({ clock }, dt) => {
-    const p = motion.reduced ? 0 : motion.progress;
-    const point = selection && !motion.reduced ? positions[selection.layer][selection.index] : null;
-    const k = Math.min(
-      anchors.length - 2,
-      anchors.findIndex((v, i) => i > 0 && v >= p) - 1,
-    );
-    const i = Math.max(0, k),
-      t = T.MathUtils.smoothstep(
-        (p - anchors[i]) / (anchors[i + 1] - anchors[i]),
-        0,
-        1,
-      );
-    const xs = [0, -3.7, -2, 0, 2, 3.7, 0],
-      zoom = [1, 0.67, 0.65, 0.69, 0.69, 0.7, 1];
-    const x = point ? point[0] : T.MathUtils.lerp(xs[i], xs[i + 1], t),
-      z = point ? 0.59 : T.MathUtils.lerp(zoom[i], zoom[i + 1], t);
-    const distance = Math.max(9.2, 16.6 / (size.width / size.height)) * z;
+  const aim = useMemo(() => new T.Vector3(), []);
+  const eye = useMemo(() => new T.Vector3(), []);
+  const previous = useMemo(() => new T.Vector3(), []);
+  useFrame(({ clock }) => {
+    const n = route.length;
+    const cursor = motion.reduced
+      ? Math.round(motion.progress * n)
+      : motion.progress * n;
+    const left = Math.min(n, Math.floor(cursor)),
+      right = Math.min(left + 1, n);
+    // Hold each close-up through the center of its scroll interval.
+    const t = T.MathUtils.smoothstep(cursor - left, 0.12, 0.88);
+    const from = route[left - 1],
+      to = route[right - 1];
+    aim.set(0, 0, 0);
+    previous.set(0, 0, 0);
+    if (from) aim.set(...positions[from.layer][from.index]);
+    if (to) previous.set(...positions[to.layer][to.index]);
+    aim.lerp(previous, t);
+    const zoom = left === 0 ? t : 1;
+    const aspect = size.width / size.height;
+    const portrait = aspect < 0.8;
+    const roll = portrait ? 1.26 : 0;
+    camera.up.set(Math.sin(roll), Math.cos(roll), 0);
+    const wide = portrait
+        ? Math.max(16, 9.2 / aspect)
+        : Math.max(9.5, 17 / aspect),
+      near = aspect < 1 ? 4.9 : 4.2;
+    const distance = T.MathUtils.lerp(wide, near, zoom);
+    // Leave room for the caption beside the neuron, or below it on phones.
+    if (aspect >= 1) aim.x -= zoom * Math.min(1.8, aspect * 0.8);
+    else aim.addScaledVector(camera.up, -zoom * 0.78);
     const drift = motion.reduced
       ? 0
-      : Math.sin(clock.elapsedTime * 0.15) * 0.12 + pointer.x * 0.22;
-    desired.set(
-      x - 2.3 * z + drift,
-      (point?.[1] ?? 0) + 1.4 * z + (motion.reduced ? 0 : pointer.y * 0.13),
-      distance + (point?.[2] ?? 0),
+      : Math.sin(clock.elapsedTime * 0.14) * 0.1 + pointer.x * 0.12;
+    eye.set(
+      aim.x - distance * 0.2 + drift,
+      aim.y + distance * 0.13,
+      aim.z + distance,
     );
-    const alpha = motion.reduced ? 1 : 1 - Math.exp(-dt * 7);
-    camera.position.lerp(desired, alpha);
-    target.current.lerp(desired.set(x, point?.[1] ?? 0, point?.[2] ?? 0), alpha);
-    camera.lookAt(target.current);
+    camera.position.copy(eye);
+    camera.lookAt(aim);
   });
   return null;
 }
 function Wires() {
-  const selection = useJourney((s) => s.selection),
+  const selection = useJourney((s) => route[s.step - 1]),
     tech = useJourney((s) => s.tech);
   const geo = useMemo(() => {
     const xyz: number[] = [],
@@ -124,7 +133,7 @@ function Wires() {
 function Pulses() {
   const mesh = useRef<T.InstancedMesh>(null);
   const tmp = useMemo(() => new T.Object3D(), []);
-  const selected = useJourney((s) => s.selection);
+  const selected = useJourney((s) => route[s.step - 1]);
   const end = useMemo(() => new T.Vector3(), []);
   useFrame(({ clock }) => {
     if (!mesh.current) return;
@@ -160,7 +169,7 @@ function Orbits({
   point: Point;
 }) {
   const node = layers[layer].nodes[index],
-    selected = useJourney((s) => s.selection),
+    selected = useJourney((s) => route[s.step - 1]),
     tech = useJourney((s) => s.tech);
   const setTech = useJourney((s) => s.setTech);
   const focus = useJourney((s) => s.focus),
@@ -213,7 +222,7 @@ function Orbits({
         ref={scale}
         onClick={(e) => {
           e.stopPropagation();
-          useJourney.getState().select({ layer, index });
+          goToNeuron(layer, index);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -278,7 +287,7 @@ function Orbits({
                 position={p}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (!selected) useJourney.getState().select({ layer, index });
+                  useJourney.getState().select({ layer, index });
                   setTech(node.items[i]);
                 }}
               >
