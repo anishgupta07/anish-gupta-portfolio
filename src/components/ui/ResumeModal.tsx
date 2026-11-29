@@ -1,75 +1,93 @@
-import { useEffect, useRef } from "react";
-import { resume } from "../../data/portfolioData";
-export async function downloadResume() {
-  const { jsPDF } = await import("jspdf");
-  const pdf = new jsPDF();
-  let y = 22;
-  function line(text: string, size = 10, bold = false) {
-    pdf.setFont("helvetica", bold ? "bold" : "normal");
-    pdf.setFontSize(size);
-    const lines = pdf.splitTextToSize(text, 168) as string[];
-    for (const l of lines) {
-      if (y > 275) {
-        pdf.addPage();
-        y = 22;
-      }
-      pdf.text(l, 21, y);
-      y += size * 0.48;
-    }
-    y += 2;
-  }
-  line(resume.name, 24, true);
-  line(resume.role, 13);
-  line(resume.education);
-  resume.contact.forEach((c) =>
-    line(c.label + " - " + c.url.replace("mailto:", "")),
-  );
-  y += 3;
-  line("Engineering skills", 15, true);
-  resume.skills.forEach((s) => line(s.title + " - " + s.tools.join(", ")));
-  y += 3;
-  line("Selected projects", 15, true);
-  resume.projects.forEach((p) => {
-    line(p.name, 12, true);
-    line(p.summary.replace(/[’]/g, "'"));
-    line(p.url, 9);
-  });
-  pdf.save("Anish-Gupta-Resume.pdf");
+import { useEffect, useRef, useState } from "react";
+import { contactLinks } from "../../data/catalog";
+import { RESUME_TRACKS, type ResumeTrackId } from "../../data/resumes";
+
+let preferredTrack: ResumeTrackId = "ai";
+
+export function setPreferredResumeTrack(track: ResumeTrackId) {
+  preferredTrack = track;
 }
-export function ResumeDocument() {
+
+export function getPreferredResumeTrack(): ResumeTrackId {
+  return preferredTrack;
+}
+
+export function ResumeDocument({ track = "ai" }: { track?: ResumeTrackId }) {
+  const active = RESUME_TRACKS.find((t) => t.id === track) ?? RESUME_TRACKS[0];
+
   return (
     <article className="resume-document">
-      <h1>{resume.name}</h1>
-      <p>{resume.role}</p>
-      <div>
-        {resume.contact.map((c) => (
-          <a key={c.label} href={c.url}>
-            {c.label}
-          </a>
-        ))}
+      <div className="resume-doc-header">
+        <h1>Anish Gupta</h1>
+        <p className="resume-doc-role">{active.role}</p>
+        <div className="resume-doc-links">
+          <span>Nagpur, India</span>
+          {contactLinks.map((c) => (
+            <a
+              key={c.label}
+              href={c.url}
+              target={c.url.startsWith("http") ? "_blank" : undefined}
+              rel={c.url.startsWith("http") ? "noreferrer" : undefined}
+            >
+              {c.label}
+            </a>
+          ))}
+        </div>
       </div>
-      <h2>Education</h2>
-      <p>{resume.education}</p>
-      <h2>Engineering skills</h2>
-      {resume.skills.map((s) => (
-        <p key={s.title}>
-          <strong>{s.title}</strong> · {s.tools.join(", ")}
-        </p>
-      ))}
-      <h2>Selected projects</h2>
-      {resume.projects.map((p) => (
-        <section key={p.name}>
-          <h3>
-            <a href={p.url}>{p.name}</a>
-          </h3>
-          <p>{p.summary}</p>
-        </section>
-      ))}
+
+      <section className="resume-doc-section">
+        <h2>Summary</h2>
+        <p>{active.summary}</p>
+      </section>
+
+      <section className="resume-doc-section">
+        <h2>Education</h2>
+        <div className="resume-doc-edu">
+          <strong>Ramdeobaba University, Nagpur</strong>
+          <span>July 2024 – July 2028 · CGPA: 9.22/10</span>
+        </div>
+        <p>Bachelor of Technology – Electronics and Computer Science</p>
+      </section>
+
+      <section className="resume-doc-section">
+        <h2>Technical Projects</h2>
+        {active.projects.map((p) => (
+          <div className="resume-doc-project" key={p.name}>
+            <h3>
+              <a href={p.url} target="_blank" rel="noreferrer">
+                {p.name}
+              </a>
+            </h3>
+            <p className="resume-doc-stack">{p.stack}</p>
+            <ul>
+              {p.points.map((pt) => (
+                <li key={pt}>{pt}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <section className="resume-doc-section">
+        <h2>Technical Skills</h2>
+        <dl className="resume-doc-skills">
+          {active.skills.map((s) => (
+            <div key={s.label}>
+              <dt>{s.label}</dt>
+              <dd>{s.items}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </article>
   );
 }
+
 export default function ResumeModal({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [track, setTrack] = useState<ResumeTrackId>(() => getPreferredResumeTrack());
+  const active = RESUME_TRACKS.find((t) => t.id === track) ?? RESUME_TRACKS[0];
+
   useEffect(() => {
     const d = ref.current;
     d?.showModal();
@@ -77,19 +95,53 @@ export default function ResumeModal({ onClose }: { onClose: () => void }) {
       d?.close();
     };
   }, []);
+
   return (
     <dialog
       className="brain-resume"
       ref={ref}
-      aria-label="Anish Gupta resume"
+      aria-label="Anish Gupta resumes"
       onCancel={onClose}
     >
       <div className="resume-tools">
-        <button onClick={() => window.print()}>Print</button>
-        <button onClick={downloadResume}>Download PDF</button>
-        <button onClick={onClose}>Close</button>
+        <div className="resume-track-switch" role="group" aria-label="Select resume">
+          {RESUME_TRACKS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={track === item.id}
+              onClick={() => {
+                setTrack(item.id);
+                setPreferredResumeTrack(item.id);
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className="resume-tool-actions">
+          <a href={active.url} target="_blank" rel="noreferrer">
+            Open PDF
+          </a>
+          <a href={active.url} download={active.filename}>
+            Download PDF
+          </a>
+          <button type="button" onClick={onClose}>
+            Close
+          </button>
+        </div>
       </div>
-      <ResumeDocument />
+
+      <div className="resume-modal-viewer">
+        <object
+          key={active.id}
+          type="application/pdf"
+          data={active.url + "#toolbar=1&navpanes=0&view=FitH"}
+          aria-label={`Anish Gupta ${active.label} resume PDF`}
+        >
+          <ResumeDocument track={track} />
+        </object>
+      </div>
     </dialog>
   );
 }

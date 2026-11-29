@@ -1,106 +1,13 @@
 import { Html, Line } from "@react-three/drei";
-import { Github, Linkedin } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin } from "lucide-react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as T from "three";
-import {
-  resume,
-  type Neuron,
-  type ProjectNeuron,
-} from "../../data/portfolioData";
-import { contactLinks, learningProjects } from "../../data/catalog";
-import { PracticeSnapshot } from "../ui/PracticeSnapshot";
-import { downloadResume } from "../ui/ResumeModal";
+import { resume, type Neuron } from "../../data/portfolioData";
+import { contactLinks } from "../../data/catalog";
+import { NeuronChapter, ProgressionTrail } from "../ui/NeuronChapter";
 import { insideDistance, viewDirection } from "./CameraRig";
 
-function ProjectPreview({ node }: { node: ProjectNeuron }) {
-  const [stage, setStage] = useState(0);
-  const [alternate, setAlternate] = useState(false);
-  const cases: Record<string, [string, string, string, string]> = {
-    waymark: [
-      "Document question",
-      "Current event",
-      "Search the document index",
-      "Use the web-search route",
-    ],
-    genomedl: [
-      "Combined inputs",
-      "Ablate embeddings",
-      "Fuse annotations and protein embeddings",
-      "Evaluate the annotation-only baseline",
-    ],
-    "notesgen-ai": [
-      "Study notes",
-      "Tutor question",
-      "Group transcript sections into notes",
-      "Find supporting transcript passages",
-    ],
-    cinebook: [
-      "Reserve seat A4",
-      "Retry reservation",
-      "Record the booking for seat A4",
-      "Return the existing booking",
-    ],
-    careerai: [
-      "Resume feedback",
-      "Learning roadmap",
-      "Review the submitted profile",
-      "Organize the next learning steps",
-    ],
-    voyagent: [
-      "Plan itinerary",
-      "Approve booking",
-      "Prepare a simulated itinerary",
-      "Release the simulated booking tool",
-    ],
-  };
-  const sample = cases[node.id];
-  return (
-    <div className="project-flow">
-      <div className="sample-run">
-        <small>Interactive example</small>
-        <button onClick={() => setAlternate((v) => !v)}>
-          {sample[alternate ? 0 : 1]}
-        </button>
-        <output>{sample[alternate ? 3 : 2]}</output>
-      </div>
-      <svg viewBox="0 0 320 27" aria-label="Three-stage architecture flow">
-        <path d="M35 14H285" fill="none" stroke="currentColor" opacity=".42" />
-        <path
-          className="signal-flow"
-          d="M35 14H285"
-          fill="none"
-          stroke="currentColor"
-          strokeDasharray="4 42"
-        />
-        {[35, 160, 285].map((x, i) => (
-          <circle
-            key={x}
-            cx={x}
-            cy="14"
-            r={i === stage ? 5 : 3}
-            fill={i === stage ? "white" : "currentColor"}
-          />
-        ))}
-      </svg>
-      <div className="flow-buttons">
-        {node.flow.map((name, i) => (
-          <button
-            key={name}
-            aria-pressed={stage === i}
-            onClick={() => setStage(i)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <p aria-live="polite">{node.stages[stage]}</p>
-      <a href={node.url} target="_blank" rel="noreferrer">
-        GitHub repository
-      </a>
-    </div>
-  );
-}
 export function ChapterText({
   node,
   onResume,
@@ -110,60 +17,36 @@ export function ChapterText({
 }) {
   if (node.id === "identity") {
     return (
-      <div className="intro-copy">
-        <small>INPUT LAYER — NEURON 01</small>
+      <article className="chapter story intro-copy">
+        <small>INPUT LAYER · NEURON 01</small>
         <p className="intro-greeting">Hello, I'm</p>
         <h1>Anish Gupta.</h1>
         <p className="intro-role">Aspiring AI Engineer</p>
-        <p>I'm a B.Tech student in Electronics and Computer Science at Ramdeobaba University.</p>
-        <p>My journey began with C programming, progressed through Android and backend development, and now continues into the world of artificial intelligence.</p>
-        <div className="intro-socials">
-          {contactLinks.filter(({ label }) => label === "GitHub" || label === "LinkedIn").map(({ label, url }) => {
-            const Icon = label === "GitHub" ? Github : Linkedin;
-            return (
-              <a key={label} href={url} target="_blank" rel="noreferrer">
-                <Icon size={18} aria-hidden="true" />{label}
-              </a>
-            );
-          })}
+        <p className="story-lead">
+          I'm a B.Tech student in Electronics and Computer Science at Ramdeobaba University.
+        </p>
+        <p>
+          My journey began with C programming, progressed through Android and backend development, and now continues into the world of artificial intelligence.
+        </p>
+        <div className="chapter-links icon-links intro-links">
+          {contactLinks
+            .filter(({ label }) => label === "GitHub" || label === "LinkedIn")
+            .map(({ label, url }) => {
+              const Icon = label === "GitHub" ? Github : Linkedin;
+              return (
+                <a key={label} href={url} target="_blank" rel="noreferrer">
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{label}</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              );
+            })}
         </div>
-        <small>NEXT NEURON — EDUCATION</small>
-      </div>
+        <ProgressionTrail currentId="identity" />
+      </article>
     );
   }
-  return (
-    <>
-      <small>{node.layer === "Projects" ? "Learning by Building" : node.heading ? node.title : node.layer + " layer"}</small>
-      <h1>{node.heading ?? node.title}</h1>
-      <p>{node.description}</p>
-      {node.tags.length > 0 && (
-        <ul className="tech-tags">
-          {node.tags.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
-      )}
-      {learningProjects[node.id] && (
-        <div className="chapter-links" aria-label="Related projects">
-          {learningProjects[node.id].map((p) => <a key={p.url} href={p.url} target="_blank" rel="noreferrer">{p.name}</a>)}
-        </div>
-      )}
-      {node.id === "devops" && <PracticeSnapshot />}
-      {node.layer === "Projects" && (
-        <ProjectPreview key={node.id} node={node} />
-      )}
-      {node.layer === "Output" && (
-        <>
-        <div className="output-actions">
-          <button onClick={onResume}>View Resume</button>
-          <button onClick={downloadResume}>Download Resume</button>
-        </div>
-        <div className="chapter-links">{contactLinks.map((link) => <a key={link.url} href={link.url}>{link.label === "Email" ? "Contact" : link.label}</a>)}</div>
-        <p className="chapter-signoff">Still learning. Still building.</p>
-        </>
-      )}
-    </>
-  );
+  return <NeuronChapter key={node.id} node={node} onResume={onResume} />;
 }
 function ResumeSheet() {
   const texture = useMemo(() => {

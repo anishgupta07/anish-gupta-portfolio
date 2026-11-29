@@ -221,6 +221,7 @@ export const contactLinks = [
 ];
 export const learningProjects: Record<string, { name: string; url: string }[]> = {
   ml: [
+    ...projects.filter((p) => p.name === "CareerAI"),
     { name: "Notes App", url: "https://github.com/anishgupta07/notes_app" },
     ...otherProjects.filter((p) => ["Expense Tracker", "Newzy", "Chat App"].includes(p.name)),
   ],
