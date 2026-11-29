@@ -19,7 +19,7 @@ export default defineConfig({
     },
   ],
   build: {
-    outDir: "out",
+    outDir: "dist",
     chunkSizeWarningLimit: 900,
     rollupOptions: {output: {manualChunks(id) {
       if(id.includes("/node_modules/three/")) return "three-engine";
