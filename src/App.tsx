@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChevronDown } from "lucide-react";
 import { neurons } from "./data/portfolioData";
 import ResumeModal from "./components/ui/ResumeModal";
 import "./brain.css";
@@ -193,13 +192,15 @@ export default function App() {
         )}
       </Suspense>
       {stop === 0 ? (
-        <button
-          className="scroll-hint"
-          onClick={() => go(1)}
-          aria-label="Scroll to enter the brain"
-        >
-          <ChevronDown size={18} />
-        </button>
+        <>
+          <header className="opening-copy">
+            <h1>What's Inside My Brain?</h1>
+            <p>A journey through everything I've learned and built.</p>
+          </header>
+          <button className="scroll-hint" onClick={() => go(1)}>
+            Scroll to find out <span aria-hidden="true">↓</span>
+          </button>
+        </>
       ) : (
         <nav className="neuron-thread" aria-label="Neuron progress">
           {neurons.map((n, i) => (

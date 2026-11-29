@@ -14,18 +14,38 @@
   width: 84%;
   height: 84%;
 }
+.opening-copy {
+  position: absolute;
+  inset: max(16px, 4svh, env(safe-area-inset-top)) 16px auto;
+  pointer-events: none;
+  text-align: center;
+}
+.opening-copy h1 {
+  margin: 0;
+  font: 550 clamp(1.65rem, min(4.6vw, 5.5svh), 3.25rem)/1.08 "Space Grotesk", sans-serif;
+  letter-spacing: -0.045em;
+  color: #f2f7ff;
+}
+.opening-copy p {
+  margin: 0.45em auto 0;
+  font: 400 clamp(1rem, 1.25vw, 1.125rem)/1.4 Inter, sans-serif;
+  color: #d5dfee;
+  text-wrap: balance;
+}
 .scroll-hint {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  height: 36px;
-  width: 36px;
-  color: #8fa3c7;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  opacity: 0.68;
+  min-height: 44px;
+  padding: 0 10px;
+  color: #d5dfee;
+  font: 500 0.875rem/1.4 Inter, sans-serif;
+  white-space: nowrap;
+}
+.scroll-hint span {
+  margin-inline-start: 0.25em;
+  color: #8bdcff;
 }
 .scroll-hint:hover,
 .scroll-hint:focus-visible {
