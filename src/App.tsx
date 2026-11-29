@@ -8,6 +8,7 @@ import {
 } from "react";
 import { neurons } from "./data/portfolioData";
 import ResumeModal from "./components/ui/ResumeModal";
+import OpeningDots from "./components/ui/OpeningDots";
 import type { OverviewExit } from "./components/canvas/OverviewTilt";
 import "./brain.css";
 const BrainScene = lazy(() => import("./components/canvas/BrainScene"));
@@ -200,6 +201,7 @@ export default function App() {
       </Suspense>
       {stop === 0 ? (
         <>
+          {!reduced && <OpeningDots />}
           <div className="opening-copy">
             <small>WELCOME TO MY PORTFOLIO</small>
             <h1>Anish Gupta.</h1>
