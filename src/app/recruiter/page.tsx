@@ -1,6 +1,6 @@
-import Link from "next/link";
+import Link from "../../components/ui/TextLink";
 import { Orbit, FileText } from "lucide-react";
-import { layers } from "../../data/network";
+import { resume } from "../../data/portfolioData";
 import { projects, otherProjects, contactLinks } from "../../data/catalog";
 import Study from "../../components/Study";
 export const metadata = { title: "Recruiter Mode | Anish Gupta" };
@@ -25,16 +25,15 @@ export default function Recruiter() {
         <p>
           I study Electronics and Computer Science at Ramdeobaba University. My
           interests span intelligent systems, reliable backend services and
-          algorithms. I have solved 500+ data structures and algorithms
-          problems.
+          algorithms. I have solved 400+ LeetCode problems.
         </p>
       </section>
       <section>
         <h2>Engineering capabilities</h2>
-        {layers[2].nodes.map((n) => (
-          <details key={n.name}>
-            <summary>{n.name}</summary>
-            <p>{n.items.join(" · ")}</p>
+        {resume.skills.map((n) => (
+          <details key={n.title}>
+            <summary>{n.title}</summary>
+            <p>{n.tools.join(" · ")}</p>
           </details>
         ))}
       </section>
