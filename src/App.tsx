@@ -8,6 +8,7 @@ import {
 } from "react";
 import { neurons } from "./data/portfolioData";
 import ResumeModal from "./components/ui/ResumeModal";
+import type { OverviewExit } from "./components/canvas/OverviewTilt";
 import "./brain.css";
 const BrainScene = lazy(() => import("./components/canvas/BrainScene"));
 const FallbackText = lazy(() =>
@@ -51,12 +52,17 @@ export default function App() {
     [compact, setCompact] = useState(() => innerWidth < 760);
   const current = useRef(0),
     modal = useRef(false);
+  const overviewExit: OverviewExit = useRef(null);
   const go = useCallback((s: number) => {
     const n = Math.max(0, Math.min(neurons.length, s));
     if (n === current.current || modal.current) return;
     current.current = n;
-    setStop(n);
-    if (n) setVisited((v) => new Set(v).add(n));
+    const enter = () => {
+      setStop(n);
+      if (n) setVisited((v) => new Set(v).add(n));
+    };
+    if (overviewExit.current?.(n ? enter : null)) return;
+    enter();
   }, []);
   const openResume = useCallback(() => {
     modal.current = true;
@@ -187,6 +193,7 @@ export default function App() {
             reduced={reduced}
             onPick={go}
             onResume={openResume}
+            overviewExit={overviewExit}
             fail={() => setFailed(true)}
           />
         )}
@@ -194,11 +201,14 @@ export default function App() {
       {stop === 0 ? (
         <>
           <div className="opening-copy">
-            <h1>What's Inside My Brain?</h1>
-            <p>A journey through everything I've learned and built.</p>
+            <small>WELCOME TO MY PORTFOLIO</small>
+            <h1>Anish Gupta.</h1>
+            <h2>What's Inside My Brain?</h2>
+            <p>A journey from my first line of code to artificial intelligence.</p>
+            {!failed && !reduced && <span className="cursor-instruction">Move your cursor to interact.</span>}
           </div>
           <button className="scroll-hint" onClick={() => go(1)}>
-            Scroll to find out <span aria-hidden="true">↓</span>
+            Scroll to explore my journey <span aria-hidden="true">↓</span>
           </button>
         </>
       ) : (

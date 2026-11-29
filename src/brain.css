@@ -18,38 +18,75 @@
   position: absolute;
   top: max(16px, 3svh, env(safe-area-inset-top));
   left: max(16px, 2.5vw, env(safe-area-inset-left));
-  width: min(27vw, 23rem);
+  width: min(33vw, 30rem);
   pointer-events: none;
   text-align: left;
 }
 .opening-copy h1 {
   margin: 0;
-  font: 550 clamp(1.3rem, 2.2vw, 2.35rem)/1.08 "Space Grotesk", sans-serif;
+  font: 700 clamp(2rem, 4.2vw, 4.5rem)/1.04 "Space Grotesk", sans-serif;
   letter-spacing: -0.045em;
   color: #f2f7ff;
 }
+.opening-copy small {
+  display: block;
+  margin-bottom: 0.5em;
+  color: #99d9e8;
+  font: 500 clamp(0.65rem, 0.8vw, 0.76rem)/1.3 "JetBrains Mono", monospace;
+  letter-spacing: 0.1em;
+}
+.opening-copy h2 {
+  margin: 0.24em 0 0;
+  font: 500 clamp(1.2rem, 2vw, 2.25rem)/1.12 "Space Grotesk", sans-serif;
+  letter-spacing: -0.035em;
+  color: #d7d2f3;
+}
 .opening-copy p {
-  margin: 0.45em auto 0;
-  font: 400 1rem/1.4 Inter, sans-serif;
+  max-width: min(26ch, 24vw);
+  margin: 0.5em 0 0;
+  font: 400 clamp(1rem, 1vw, 1.125rem)/1.4 Inter, sans-serif;
   color: #d5dfee;
   text-wrap: balance;
+}
+.cursor-instruction { display: none; }
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (prefers-reduced-motion: no-preference) {
+  .cursor-instruction {
+    display: block;
+    margin-top: 0.7em;
+    color: #a0bbc9;
+    font: 400 0.77rem/1.35 Inter, sans-serif;
+  }
 }
 @media (max-aspect-ratio: 1/1) {
   .opening-copy {
     inset-inline: 16px;
     width: auto;
-    text-align: center;
+    text-align: left;
   }
-  .opening-copy h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+  .opening-copy h1 { font-size: clamp(2rem, 9vw, 4rem); }
+  .opening-copy p { max-width: 36ch; }
+}
+@media (orientation: landscape) {
+  .cursor-instruction {
+    position: fixed;
+    bottom: max(34px, env(safe-area-inset-bottom));
+    left: max(16px, 2.5vw, env(safe-area-inset-left));
+    margin: 0;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .opening-copy { top: max(10px, env(safe-area-inset-top)); }
+  .opening-copy p { max-width: 22vw; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .opening-copy {
     top: max(8px, env(safe-area-inset-top));
     left: max(12px, env(safe-area-inset-left));
-    width: 22vw;
+    width: 28vw;
   }
-  .opening-copy h1 { font-size: 1.125rem; }
-  .opening-copy p { font-size: 0.875rem; }
+  .opening-copy h1 { font-size: clamp(1.375rem, 3.4vw, 2rem); }
+  .opening-copy h2 { font-size: 1rem; }
+  .opening-copy p { max-width: 21vw; font-size: 0.84rem; }
 }
 .scroll-hint {
   position: absolute;

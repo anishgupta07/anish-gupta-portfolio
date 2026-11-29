@@ -4,6 +4,7 @@ import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as T from "three";
 import HolographicBrain from "./HolographicBrain";
 import CameraRig from "./CameraRig";
+import OverviewTilt, { type OverviewExit } from "./OverviewTilt";
 import NeuralNetwork from "./NeuralNetwork";
 import NeuronInterior from "./NeuronInterior";
 import { neurons } from "../../data/portfolioData";
@@ -52,6 +53,7 @@ export default function BrainScene({
   compact,
   onPick,
   onResume,
+  overviewExit,
   fail,
 }: {
   stop: number;
@@ -60,6 +62,7 @@ export default function BrainScene({
   compact: boolean;
   onPick: (s: number) => void;
   onResume: () => void;
+  overviewExit: OverviewExit;
   fail: () => void;
 }) {
   const [interior, setInterior] = useState(stop);
@@ -88,13 +91,15 @@ export default function BrainScene({
         <pointLight position={[-3, 3, 3]} color="#38bdf8" intensity={16} />
         <pointLight position={[2, 2, -2]} color="#a855f7" intensity={14} />
         <Dust />
-        <HolographicBrain stop={stop} reduced={reduced} />
-        <NeuralNetwork
-          stop={stop}
-          visited={visited}
-          reduced={reduced}
-          onPick={onPick}
-        />
+        <OverviewTilt active={stop === 0 && !reduced} exit={overviewExit}>
+          <HolographicBrain stop={stop} reduced={reduced} />
+          <NeuralNetwork
+            stop={stop}
+            visited={visited}
+            reduced={reduced}
+            onPick={onPick}
+          />
+        </OverviewTilt>
         <CameraRig stop={stop} reduced={reduced} />
         {stop > 0 && interior > 0 && (
           <NeuronInterior
