@@ -16,21 +16,40 @@
 }
 .opening-copy {
   position: absolute;
-  inset: max(16px, 4svh, env(safe-area-inset-top)) 16px auto;
+  top: max(16px, 3svh, env(safe-area-inset-top));
+  left: max(16px, 2.5vw, env(safe-area-inset-left));
+  width: min(27vw, 23rem);
   pointer-events: none;
-  text-align: center;
+  text-align: left;
 }
 .opening-copy h1 {
   margin: 0;
-  font: 550 clamp(1.65rem, min(4.6vw, 5.5svh), 3.25rem)/1.08 "Space Grotesk", sans-serif;
+  font: 550 clamp(1.3rem, 2.2vw, 2.35rem)/1.08 "Space Grotesk", sans-serif;
   letter-spacing: -0.045em;
   color: #f2f7ff;
 }
 .opening-copy p {
   margin: 0.45em auto 0;
-  font: 400 clamp(1rem, 1.25vw, 1.125rem)/1.4 Inter, sans-serif;
+  font: 400 1rem/1.4 Inter, sans-serif;
   color: #d5dfee;
   text-wrap: balance;
+}
+@media (max-aspect-ratio: 1/1) {
+  .opening-copy {
+    inset-inline: 16px;
+    width: auto;
+    text-align: center;
+  }
+  .opening-copy h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .opening-copy {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    width: 22vw;
+  }
+  .opening-copy h1 { font-size: 1.125rem; }
+  .opening-copy p { font-size: 0.875rem; }
 }
 .scroll-hint {
   position: absolute;

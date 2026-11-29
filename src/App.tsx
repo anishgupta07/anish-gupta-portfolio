@@ -193,10 +193,10 @@ export default function App() {
       </Suspense>
       {stop === 0 ? (
         <>
-          <header className="opening-copy">
+          <div className="opening-copy">
             <h1>What's Inside My Brain?</h1>
             <p>A journey through everything I've learned and built.</p>
-          </header>
+          </div>
           <button className="scroll-hint" onClick={() => go(1)}>
             Scroll to find out <span aria-hidden="true">↓</span>
           </button>
