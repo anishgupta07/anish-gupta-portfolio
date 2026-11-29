@@ -7,6 +7,8 @@ import {
   type Neuron,
   type ProjectNeuron,
 } from "../../data/portfolioData";
+import { contactLinks, learningProjects } from "../../data/catalog";
+import { PracticeSnapshot } from "../ui/PracticeSnapshot";
 import { downloadResume } from "../ui/ResumeModal";
 import { insideDistance, viewDirection } from "./CameraRig";
 
@@ -107,8 +109,8 @@ export function ChapterText({
 }) {
   return (
     <>
-      <small>{node.layer} layer</small>
-      <h1>{node.title}</h1>
+      <small>{node.layer === "Projects" ? "Learning by Building" : node.heading ? node.title : node.layer + " layer"}</small>
+      <h1>{node.heading ?? node.title}</h1>
       <p>{node.description}</p>
       {node.tags.length > 0 && (
         <ul className="tech-tags">
@@ -117,14 +119,24 @@ export function ChapterText({
           ))}
         </ul>
       )}
+      {learningProjects[node.id] && (
+        <div className="chapter-links" aria-label="Related projects">
+          {learningProjects[node.id].map((p) => <a key={p.url} href={p.url} target="_blank" rel="noreferrer">{p.name}</a>)}
+        </div>
+      )}
+      {node.id === "devops" && <PracticeSnapshot />}
       {node.layer === "Projects" && (
         <ProjectPreview key={node.id} node={node} />
       )}
       {node.layer === "Output" && (
+        <>
         <div className="output-actions">
           <button onClick={onResume}>View Resume</button>
           <button onClick={downloadResume}>Download Resume</button>
         </div>
+        <div className="chapter-links">{contactLinks.map((link) => <a key={link.url} href={link.url}>{link.label === "Email" ? "Contact" : link.label}</a>)}</div>
+        <p className="chapter-signoff">Still learning. Still building.</p>
+        </>
       )}
     </>
   );

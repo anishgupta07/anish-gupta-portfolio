@@ -71,25 +71,42 @@
   opacity: 1;
   box-shadow: 0 0 9px var(--thread-color);
 }
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
 .sphere-copy {
   --hue: #8bdcff;
   text-align: center;
   color: #edf5ff;
   font-family: Inter, "Segoe UI", sans-serif;
-  text-shadow:
-    0 2px 12px #02040a,
-    0 1px 3px #02040a;
+  text-shadow: 0 1px 3px #02040a;
   line-height: 1.45;
 }
 .sphere-copy small {
   color: var(--hue);
   font:
-    600 12px Consolas,
+    600 12px "JetBrains Mono", Consolas,
     monospace;
   letter-spacing: 0.17em;
   text-transform: uppercase;
 }
 .sphere-copy h1 {
+  font-family: "Space Grotesk", sans-serif;
   font-size: clamp(27px, 3.4vw, 52px);
   font-weight: 560;
   letter-spacing: -0.055em;
@@ -114,6 +131,7 @@
   gap: 5px 8px;
 }
 .tech-tags li {
+  font-family: "JetBrains Mono", monospace;
   font-size: 13px;
   color: #e5e9ff;
   background: #0d1421d9;
@@ -121,6 +139,30 @@
   border-radius: 16px;
   padding: 3px 9px;
 }
+.chapter-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.chapter-links a, .practice-snapshot a {
+  color: var(--hue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sphere-copy .chapter-signoff { margin-top: 12px; font-weight: 600; }
+.practice-snapshot { margin-top: 12px; font-size: 13px; }
+.practice-snapshot figure {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  margin: 8px auto;
+}
+.practice-snapshot svg { width: 110px; color: var(--hue); }
+.practice-snapshot figcaption { text-align: left; font-size: 11px; }
 .project-flow {
   margin: 10px auto 0;
   width: min(100%, 430px);

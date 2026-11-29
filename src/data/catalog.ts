@@ -4,7 +4,7 @@ const studies = [
     name: "Waymark",
     url: "https://github.com/anishgupta07/waymark-adaptive-rag",
     summary:
-      "An adaptive retrieval system that chooses how to answer each query and checks the result.",
+      "Waymark routes a question to documents or web search, combines keyword and vector matches, and checks whether the evidence supports its answer.",
     problem:
       "A single retrieval strategy handles factual lookups, general questions and time-sensitive queries poorly.",
     solution:
@@ -33,7 +33,7 @@ const studies = [
     name: "GenomeDL",
     url: "https://github.com/anishgupta07/Deep-Learning-project",
     summary:
-      "A research pipeline for classifying hereditary cancer variants using multimodal deep learning.",
+      "GenomeDL explores hereditary cancer variant classification by combining variant annotations with protein embeddings. I compared how each input contributed to predictions.",
     problem:
       "Structured variant annotations and protein representations capture different signals.",
     solution:
@@ -60,7 +60,7 @@ const studies = [
     name: "NotesGen AI",
     url: "https://github.com/anishgupta07/NotesGen_AI",
     summary:
-      "An application that turns lectures into study notes and supports questions grounded in the transcript.",
+      "NotesGen AI turns long lectures into structured study notes. Its tutor retrieves transcript passages so students can revisit a specific explanation.",
     problem:
       "Long lectures make it difficult to recover a particular explanation or revisit a topic.",
     solution:
@@ -87,7 +87,7 @@ const studies = [
     name: "CineBook",
     url: "https://github.com/anishgupta07/CineBook-Seat-Booking-System-",
     summary:
-      "A concurrent booking backend that coordinates seat availability, repeat requests and reservation updates.",
+      "CineBook handles competing requests for the same cinema seat. Database locks protect reservations, and repeat requests return the original booking.",
     problem:
       "Multiple customers may request the same seat or retry a booking after a delayed response.",
     solution:
@@ -119,7 +119,7 @@ const studies = [
     name: "CareerAI",
     url: "https://github.com/anishgupta07/CareerAI-app",
     summary:
-      "An Android career guidance application for resume feedback and personalized learning roadmaps.",
+      "CareerAI connects an Android app to a Spring Boot API for resume feedback and personalized learning roadmaps. I explored how to turn model output into usable screens.",
     problem:
       "Candidates need feedback and a practical plan tailored to their goals.",
     solution:
@@ -150,7 +150,7 @@ const studies = [
     name: "Voyagent",
     url: "https://github.com/anishgupta07/Voyagent",
     summary:
-      "A conversational travel-planning prototype with tool calls and explicit approval for simulated bookings.",
+      "Voyagent turns travel requests into structured itineraries with LangChain and Mistral. The agent looks up options and asks for approval before a simulated booking.",
     problem:
       "Travel planning combines multi-step lookups with actions that require user consent.",
     solution:
@@ -219,3 +219,19 @@ export const contactLinks = [
   { label: "LinkedIn", url: "https://www.linkedin.com/in/anishgupta0708" },
   { label: "Email", url: "mailto:anishgupta487@gmail.com" },
 ];
+export const learningProjects: Record<string, { name: string; url: string }[]> = {
+  ml: [
+    { name: "Notes App", url: "https://github.com/anishgupta07/notes_app" },
+    ...otherProjects.filter((p) => ["Expense Tracker", "Newzy", "Chat App"].includes(p.name)),
+  ],
+  dl: [
+    { name: "Notes CRUD API", url: "https://github.com/anishgupta07/notes-api-crud" },
+    otherProjects[0],
+    { name: "WebSocket Chat App", url: "https://github.com/anishgupta07/websocket-chat-app" },
+    ...projects.filter((p) => ["CareerAI", "CineBook"].includes(p.name)),
+  ],
+  agents: otherProjects.filter((p) => ["Mental Health Score", "Movie Recommendation System"].includes(p.name)),
+  backend: projects.filter((p) => p.name === "GenomeDL"),
+  systems: projects.filter((p) => ["CareerAI", "NotesGen AI"].includes(p.name)),
+  android: projects.filter((p) => ["Waymark", "Voyagent"].includes(p.name)),
+};

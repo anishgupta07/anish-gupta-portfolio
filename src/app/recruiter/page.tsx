@@ -19,17 +19,17 @@ export default function Recruiter() {
       </nav>
       <span className="reader-kicker">RECRUITER MODE</span>
       <h1>Anish Gupta.</h1>
-      <p>AI/ML &amp; Backend Developer</p>
+      <p>{resume.role}</p>
       <section>
         <h2>About</h2>
         <p>
           I study Electronics and Computer Science at Ramdeobaba University. My
           interests span intelligent systems, reliable backend services and
-          algorithms. I have solved 400+ LeetCode problems.
+          algorithms. I practice problem solving on LeetCode alongside my projects.
         </p>
       </section>
       <section>
-        <h2>Engineering capabilities</h2>
+        <h2>What I’m learning</h2>
         {resume.skills.map((n) => (
           <details key={n.title}>
             <summary>{n.title}</summary>
