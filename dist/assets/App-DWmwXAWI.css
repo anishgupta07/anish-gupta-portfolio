@@ -1,0 +1,1 @@
+.opening-dots{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}.opening-dots span{position:absolute;width:8px;height:8px;margin:-4px;background:radial-gradient(circle,rgb(var(--dot-color)) 0 .8px,rgba(var(--dot-color),.35) 1.4px,rgba(var(--dot-color),.1) 2.5px,transparent 4px)}
