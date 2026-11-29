@@ -160,6 +160,58 @@
   color: #d5dfee;
   text-wrap: pretty;
 }
+.intro-copy {
+  max-width: 600px;
+  margin-inline: auto;
+  text-shadow: none;
+}
+.intro-copy small {
+  display: block;
+  font: 500 clamp(0.68rem, 1vw, 0.78rem)/1.4 "JetBrains Mono", monospace;
+  letter-spacing: 0.12em;
+}
+.sphere-copy .intro-copy h1 {
+  margin: 0;
+  font: 600 clamp(2.6rem, 6.25vw, 5rem)/1.04 "Space Grotesk", sans-serif;
+  letter-spacing: -0.055em;
+}
+.sphere-copy .intro-copy p {
+  max-width: 600px;
+  margin: 0.5em auto 0;
+  font: 400 clamp(1rem, 1.45vw, 1.1875rem)/1.7 Inter, sans-serif;
+}
+.sphere-copy .intro-copy .intro-greeting { margin-top: 0.55em; line-height: 1.3; }
+.sphere-copy .intro-copy .intro-role {
+  margin: 0.25em 0 0.55em;
+  color: var(--hue);
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.25;
+}
+.intro-socials {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin: 0.55rem auto;
+}
+.intro-socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding-block: 0.3rem;
+  color: inherit;
+  font-size: 0.9375rem;
+}
+.intro-socials a:hover, .intro-socials a:focus-visible { color: var(--hue); }
+@media (min-height: 541px) {
+  .intro-copy { position: relative; top: -3svh; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .sphere-copy:has(> .intro-copy) { max-height: 77svh; }
+  .sphere-copy .intro-copy h1 { font-size: clamp(2rem, 9svh, 3rem); }
+  .sphere-copy .intro-copy p { margin-top: 0.2em; font-size: 0.94rem; }
+  .sphere-copy .intro-copy .intro-role { margin: 0.1em 0; font-size: 1.25rem; }
+  .intro-socials { margin-block: 0.15rem; }
+}
 .tech-tags {
   list-style: none;
   margin: 13px auto 0;

@@ -1,4 +1,5 @@
 import { Html, Line } from "@react-three/drei";
+import { Github, Linkedin } from "lucide-react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as T from "three";
@@ -107,6 +108,29 @@ export function ChapterText({
   node: Neuron;
   onResume: () => void;
 }) {
+  if (node.id === "identity") {
+    return (
+      <div className="intro-copy">
+        <small>INPUT LAYER — NEURON 01</small>
+        <p className="intro-greeting">Hello, I'm</p>
+        <h1>Anish Gupta.</h1>
+        <p className="intro-role">Aspiring AI Engineer</p>
+        <p>I'm a B.Tech student in Electronics and Computer Science at Ramdeobaba University.</p>
+        <p>My journey began with C programming, progressed through Android and backend development, and now continues into the world of artificial intelligence.</p>
+        <div className="intro-socials">
+          {contactLinks.filter(({ label }) => label === "GitHub" || label === "LinkedIn").map(({ label, url }) => {
+            const Icon = label === "GitHub" ? Github : Linkedin;
+            return (
+              <a key={label} href={url} target="_blank" rel="noreferrer">
+                <Icon size={18} aria-hidden="true" />{label}
+              </a>
+            );
+          })}
+        </div>
+        <small>NEXT NEURON — EDUCATION</small>
+      </div>
+    );
+  }
   return (
     <>
       <small>{node.layer === "Projects" ? "Learning by Building" : node.heading ? node.title : node.layer + " layer"}</small>
