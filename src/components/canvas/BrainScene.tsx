@@ -78,8 +78,8 @@ export default function BrainScene({
     <Boundary fail={fail}>
       <Canvas
         camera={{ position: [-1.4, 0.85, 5.8], near: 0.008, far: 80, fov: 42 }}
-        dpr={[1, compact ? 1.25 : 1.6]}
-        gl={{ antialias: true, alpha: false }}
+        dpr={[1, compact ? 1 : 1.25]}
+        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
         onCreated={({ gl }) =>
           gl.domElement.addEventListener("webglcontextlost", fail, {
             once: true,
@@ -110,7 +110,7 @@ export default function BrainScene({
             onResume={onResume}
           />
         )}
-        {!compact && !reduced && (
+        {stop > 0 && !compact && !reduced && (
           <EffectComposer multisampling={0}>
             <Bloom mipmapBlur luminanceThreshold={0.55} intensity={0.39} />
           </EffectComposer>

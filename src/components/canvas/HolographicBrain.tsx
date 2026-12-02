@@ -4,7 +4,7 @@ import * as T from "three";
 const vertex = `attribute float ridge; varying float g;varying vec3 N;varying vec3 V;
 void main(){g=ridge;vec4 p=modelViewMatrix*vec4(position,1.);N=normalize(normalMatrix*normal);V=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`;
 const fragment = `varying float g;varying vec3 N;varying vec3 V;uniform vec3 tint;uniform float visibility;
-void main(){float rim=pow(1.-abs(dot(normalize(N),normalize(V))),2.1);float crease=smoothstep(.68,.98,g);float a=(.025+.22*rim+.19*crease)*visibility;gl_FragColor=vec4(tint*(.48+rim*.7+crease*.62),a);}`;
+void main(){float rim=pow(clamp(1.-abs(dot(normalize(N),normalize(V))),0.,1.),2.1);float crease=smoothstep(.68,.98,g);float a=(.025+.22*rim+.19*crease)*visibility;gl_FragColor=vec4(tint*(.48+rim*.7+crease*.62),a);}`;
 function surface(side: number, part: "cortex" | "cerebellum" | "stem") {
   const geo = new T.SphereGeometry(
     1,
@@ -100,6 +100,7 @@ export default function HolographicBrain({
             transparent: true,
             depthWrite: false,
             side: T.DoubleSide,
+            forceSinglePass: true,
             blending: T.AdditiveBlending,
           }),
       ),
