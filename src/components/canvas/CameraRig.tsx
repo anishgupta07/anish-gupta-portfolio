@@ -57,7 +57,7 @@ export default function CameraRig({
   useFrame((_, dt) => {
     const f = path.current;
     if (!f) return;
-    f.time = Math.min(f.duration, f.time + Math.min(dt, 0.085));
+    f.time = Math.min(f.duration, f.time + dt);
     const t = f.time / f.duration,
       e = t * t * (3 - 2 * t);
     f.p.getPoint(e, v.current);

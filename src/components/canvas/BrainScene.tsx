@@ -1,6 +1,5 @@
 import { Component, useMemo, useEffect, useState, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as T from "three";
 import HolographicBrain from "./HolographicBrain";
 import CameraRig from "./CameraRig";
@@ -109,11 +108,6 @@ export default function BrainScene({
             reduced={reduced}
             onResume={onResume}
           />
-        )}
-        {stop > 0 && !compact && !reduced && (
-          <EffectComposer multisampling={0}>
-            <Bloom mipmapBlur luminanceThreshold={0.55} intensity={0.39} />
-          </EffectComposer>
         )}
       </Canvas>
     </Boundary>

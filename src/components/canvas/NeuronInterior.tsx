@@ -299,8 +299,6 @@ export default function NeuronInterior({
   );
   const narrow = size.width < 640;
   const width = Math.min(narrow ? size.width - 72 : 580, size.width * 0.8);
-  const factor =
-    (400 * insideDistance * 2 * Math.tan((42 * Math.PI) / 360)) / size.height;
   useEffect(() => {
     alpha.current = 0;
     if (root.current) root.current.style.opacity = "0";
@@ -347,10 +345,7 @@ export default function NeuronInterior({
         )}
       </group>
       <Html
-        transform
-        sprite
         center
-        distanceFactor={factor}
         position={[0, -0.011, 0]}
         zIndexRange={[12, 1]}
       >
