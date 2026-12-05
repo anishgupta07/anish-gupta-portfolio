@@ -19,7 +19,7 @@ export const RESUME_TRACKS: ResumeTrack[] = [
     url: "/resumes/Anish_Gupta_AI_Engineer_Resume.pdf",
     filename: "Anish_Gupta_AI_Engineer_Resume.pdf",
     summary:
-      "Electronics and Computer Science undergraduate at Ramdeobaba University (CGPA 9.22), seeking an AI engineering role. Built LLM applications with Python, LangChain, LangGraph and FastAPI, including an adaptive RAG question-answering system and a lecture-to-notes app deployed on Render. Also integrated Google Gemini through Spring AI in an Android career guidance app.",
+      "Electronics and Computer Science undergraduate at Ramdeobaba University (CGPA 9.22), seeking an AI engineering role. Built adaptive RAG and multimodal AI learning systems with Python, LangGraph and FastAPI, incorporating provider fallback, caching, guardrails, evaluations and observability. Also integrated Google Gemini through Spring AI in an Android career guidance app.",
     projects: [
       {
         name: "WayMark Adaptive RAG – Intelligent Retrieval System",
@@ -32,13 +32,13 @@ export const RESUME_TRACKS: ResumeTrack[] = [
         ],
       },
       {
-        name: "NotesGen AI – AI-Powered Lecture-to-Notes Application",
-        stack: "Python · LangChain · Whisper · TF-IDF · FastAPI · JWT",
+        name: "NotesGen AI 2.0 – Multimodal AI Learning Platform",
+        stack: "Python · FastAPI · Gemini · Groq Whisper · React · Pydantic · TF-IDF · SQLite · LangSmith",
         url: "https://github.com/anishgupta07/NotesGen_AI",
         points: [
-          "Converts YouTube videos and uploaded audio/video into structured study notes and Q&A.",
-          "Whisper transcription, chapter-wise LLM notes, and TF-IDF transcript retrieval with video-chat isolation.",
-          "Deployed on Render with JWT authentication, PBKDF2 hashing, and BYOK support.",
+          "3 ingestion paths (Gemini multimodal video, YouTube captions, FFmpeg/Groq Whisper) generating Pydantic-validated notes with 20 content block types and 6 subject templates.",
+          "SQLite-backed jobs with chapter checkpoints, SSE progress, 5-layer cache, and 2-provider routing (Gemini/Groq) with circuit breakers.",
+          "Lecture-isolated TF-IDF RAG with chapter/timestamp ranking, prompt-injection guardrails, evaluations, and LangSmith tracing.",
         ],
       },
       {
@@ -52,12 +52,12 @@ export const RESUME_TRACKS: ResumeTrack[] = [
       },
     ],
     skills: [
-      { label: "Programming Languages", items: "Python, Java, Kotlin, C" },
-      { label: "AI & Generative AI", items: "Generative AI, LLMs, RAG, Prompt Engineering" },
-      { label: "Frameworks", items: "LangChain, LangGraph, FastAPI, Spring AI" },
-      { label: "Retrieval & Search", items: "FAISS, BM25, TF-IDF, Hybrid Search, RRF" },
-      { label: "AI Integration", items: "Google Gemini, Groq, Tavily, Whisper" },
-      { label: "Databases & Backend", items: "PostgreSQL, SQLite, Redis, REST APIs, Spring Boot, JWT" },
+      { label: "Programming Languages", items: "Python, Java, Kotlin, C, TypeScript" },
+      { label: "AI & Generative AI", items: "LLMs, Multimodal AI, RAG, Prompt Engineering, AI Evaluations, Guardrails, Observability" },
+      { label: "Frameworks", items: "LangChain, LangGraph, FastAPI, Spring AI, React, Pydantic" },
+      { label: "Retrieval & Search", items: "FAISS, BM25, TF-IDF, Hybrid Search, Reciprocal Rank Fusion (RRF)" },
+      { label: "AI Integration & DBs", items: "Google Gemini, Groq, Tavily, Whisper, PostgreSQL, SQLite, Redis" },
+      { label: "Backend & Tools", items: "REST APIs, Spring Boot, SSE, JWT, bcrypt, PBKDF2, Docker, LangSmith, FFmpeg" },
     ],
   },
   {
