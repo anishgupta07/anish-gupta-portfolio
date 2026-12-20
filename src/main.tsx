@@ -12,7 +12,20 @@ const routes: Record<string, typeof Brain> = {
 };
 const Page = routes[location.pathname.split("/")[1]] || Brain;
 createRoot(document.getElementById("root")!).render(
-  <Suspense fallback={null}>
+  <Suspense
+    fallback={
+      <div className="app-loader-page">
+        <div role="status" className="app-loader">
+          <span className="app-loader-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>Loading portfolio…</span>
+        </div>
+      </div>
+    }
+  >
     <Page />
   </Suspense>,
 );

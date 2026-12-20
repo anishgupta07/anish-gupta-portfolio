@@ -39,6 +39,7 @@ export default function OpeningDots() {
       }
       function draw(time: number) {
         frame = 0;
+        if (document.hidden) return;
         const blend = 1 - Math.exp(-12 * Math.min((time - last) / 1000, 0.05));
         last = time;
         let moving = false;

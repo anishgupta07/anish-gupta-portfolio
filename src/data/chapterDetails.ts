@@ -2,10 +2,10 @@ export type SkillNote = { label: string; text: string };
 
 export const learningProgression = [
   { id: "programming", label: "C Programming" },
-  { id: "algorithms", label: "Java & OOP" },
+  { id: "algorithms", label: "Java" },
   { id: "ml", label: "Kotlin & Android" },
   { id: "dl", label: "Spring Boot" },
-  { id: "ai", label: "ML · DL · Gen AI · Agentic AI" },
+  { id: "ai", label: "AI projects" },
 ] as const;
 
 export const aiLearningAreas = [
@@ -18,78 +18,78 @@ export const aiLearningAreas = [
 export const skillNotes: Record<string, SkillNote[]> = {
   ml: [
     {
-      label: "UI and navigation",
-      text: "Jetpack Compose declarative screens, state hoisting, and multi-screen Navigation",
+      label: "Screens",
+      text: "I used Jetpack Compose to build screens and keep them in sync as people move through the app.",
     },
     {
-      label: "Architecture",
-      text: "MVVM separation with ViewModels and Dagger Hilt dependency injection",
+      label: "App structure",
+      text: "ViewModels manage screen data. Hilt supplies the services they need.",
     },
     {
-      label: "Coroutines and asynchronous operations",
-      text: "Structured concurrency with Kotlin Coroutines and Flow for reactive UI state",
+      label: "Background work",
+      text: "Kotlin coroutines let the app fetch data while the screen stays responsive. Flow delivers updates.",
     },
     {
-      label: "Databases and networking",
-      text: "Room for offline local persistence; Retrofit and Firebase for remote data",
+      label: "Storage",
+      text: "Room saves notes on the phone. I used Retrofit and Firebase to work with online data.",
     },
   ],
   dl: [
     {
-      label: "REST APIs",
-      text: "Resource routes, request/response DTOs, and consistent HTTP status contracts",
+      label: "API design",
+      text: "I defined the data each request needs and the response the app gets back.",
     },
     {
-      label: "Controller-service-repository architecture",
-      text: "Layered separation between request handling, business rules, and data access",
+      label: "Code structure",
+      text: "Controllers receive requests, services apply the rules and repositories talk to the database.",
     },
     {
-      label: "Database integration",
-      text: "Spring Data JPA, PostgreSQL / SQL persistence, and transactional boundaries",
+      label: "Database",
+      text: "I used Spring Data JPA and PostgreSQL to save related changes together.",
     },
     {
-      label: "Authentication and exception handling",
-      text: "Spring Security with JWT validation and centralized exception responses",
+      label: "Sign-in and errors",
+      text: "Spring Security checks login tokens. A shared error handler gives the app consistent feedback.",
     },
   ],
   agents: [
     {
-      label: "Frameworks & tools",
-      text: "Python, NumPy, Pandas, and Scikit-learn",
+      label: "Tools",
+      text: "Python, NumPy, pandas and scikit-learn",
     },
     {
-      label: "Core concepts",
-      text: "Exploratory analysis, feature preprocessing, train/test splits, and held-out evaluation",
+      label: "What I check",
+      text: "I look for missing values and compare predictions with known answers on examples the model hasn’t seen.",
     },
   ],
   backend: [
     {
-      label: "Frameworks & tools",
-      text: "PyTorch, Scikit-learn, NumPy, and Pandas",
+      label: "Tools",
+      text: "PyTorch, scikit-learn, NumPy and pandas",
     },
     {
-      label: "Core concepts",
-      text: "Forward propagation, backpropagation, optimization, CNNs, residual fusion, and calibration",
+      label: "What I check",
+      text: "I compare models and ask whether their confidence scores match how often they’re right.",
     },
   ],
   systems: [
     {
-      label: "Frameworks & tools",
-      text: "LangChain, FastAPI, vector indexes, and LangSmith",
+      label: "Tools",
+      text: "LangChain, FastAPI, vector search and LangSmith",
     },
     {
-      label: "Core concepts",
-      text: "Prompting, embeddings, semantic search, chunking, and retrieval-augmented generation",
+      label: "How search works",
+      text: "I split a transcript into passages and use embeddings to find ones that mean something similar to the question.",
     },
   ],
   android: [
     {
-      label: "Frameworks & tools",
-      text: "LangChain, LangGraph, FAISS, BM25, and structured output schemas",
+      label: "Tools",
+      text: "LangChain, LangGraph, FAISS and BM25",
     },
     {
-      label: "Core concepts",
-      text: "Query routing, hybrid retrieval, tool calling, answer verification, and human-in-the-loop approval",
+      label: "When to ask for help",
+      text: "The assistant can look up options on its own. It needs approval before it can simulate a booking.",
     },
   ],
 };
@@ -104,20 +104,20 @@ export const skillFlows: Record<string, { title: string; steps: string[] }> = {
     steps: ["HTTP + JWT", "Controller", "Service", "JPA Repository"],
   },
   agents: {
-    title: "ML experiment loop",
-    steps: ["Raw dataset", "Preprocess features", "Train model", "Held-out eval"],
+    title: "How I test a model",
+    steps: ["Raw dataset", "Prepare data", "Train model", "Test on new data"],
   },
   backend: {
-    title: "Neural training step",
-    steps: ["Input tensors", "Forward pass", "Loss & gradients", "Update weights"],
+    title: "How a network learns",
+    steps: ["Input data", "Forward pass", "Measure errors", "Update weights"],
   },
   systems: {
-    title: "RAG pipeline",
-    steps: ["User query", "Retrieve chunks", "Grounded prompt", "Cited answer"],
+    title: "How the tutor answers",
+    steps: ["User query", "Find passages", "Add context", "Cited answer"],
   },
   android: {
-    title: "Agent control loop",
-    steps: ["Route intent", "Invoke tools", "Verify output", "Approve or respond"],
+    title: "How the assistant decides",
+    steps: ["Understand the request", "Use a tool", "Check the result", "Ask or respond"],
   },
 };
 
@@ -131,63 +131,63 @@ export type ProjectDetail = {
 
 export const projectDetails: Record<string, ProjectDetail> = {
   waymark: {
-    category: "Adaptive Retrieval · Agentic RAG",
-    caption: "Adaptive RAG routing, hybrid retrieval & verification",
+    category: "AI search",
+    caption: "How Waymark chooses where to look",
     learned:
-      "How lexical (BM25) and semantic (FAISS) rankings complement each other via reciprocal rank fusion, and when a generated answer needs verification against retrieved evidence.",
+      "Keyword search is good at finding exact names. Searching by meaning helps when someone describes the same idea in different words. I combined both rankings using reciprocal rank fusion.",
     diagramType: "waymark",
     stages: [
       ["User Question"],
-      ["Adaptive Query Router (LangGraph)"],
+      ["Choose a source with LangGraph"],
       ["Document Index (FAISS + BM25)", "Web Search", "Direct Answer"],
-      ["LLM Synthesis & Evidence Check"],
-      ["Streamed Response (FastAPI)"],
+      ["Write and check the answer"],
+      ["Stream the answer with FastAPI"],
     ],
   },
   genomedl: {
-    category: "Multimodal Deep Learning · Research Experiment",
-    caption: "Multimodal feature fusion & FusionResNet pipeline",
+    category: "Deep learning research",
+    caption: "How I compared two sources of data",
     learned:
-      "How to fuse structured variant annotations with ESM-2 protein representations, run ablation studies against single-modality baselines, and inspect probability calibration.",
+      "I trained the model with each input separately and then together. I also checked how closely its confidence scores matched its performance.",
     diagramType: "genomedl",
     stages: [
       ["Variant Annotations", "ESM-2 Protein Embeddings"],
-      ["Feature Alignment & Fusion"],
+      ["Combine the inputs"],
       ["FusionResNet (PyTorch)"],
-      ["Calibration & Ablation Evaluation"],
+      ["Compare predictions and confidence"],
     ],
   },
   "notesgen-ai": {
-    category: "AI Study Tool · Full-Stack RAG",
-    caption: "Lecture ingestion, structured notes & contextual tutoring",
+    category: "Study assistant",
+    caption: "From a lecture to searchable notes",
     learned:
-      "How transcript chunk boundaries affect note quality, how to monitor token usage across long lectures, and how retrieved passages keep tutor answers grounded.",
+      "Splitting a transcript in the middle of an explanation can lose context. I kept related passages together and tracked how much text each request sent to the model.",
     diagramType: "notesgen",
     stages: [
       ["Lecture Captions / Audio"],
-      ["Section Chunking"],
-      ["LangChain Study Notes", "SQLite Persistence"],
-      ["Grounded RAG Tutor"],
+      ["Split by topic"],
+      ["Create study notes", "Save in SQLite"],
+      ["Ask about the lecture"],
     ],
   },
   cinebook: {
-    category: "Transactional Backend · Concurrency Control",
-    caption: "Seat reservation locking & idempotent booking workflow",
+    category: "Java backend",
+    caption: "What happens when two people pick the same seat",
     learned:
-      "How pessimistic database locks inside a transaction prevent double booking under concurrent requests, and how idempotency keys safely handle client retries.",
+      "A database lock lets one request update a seat at a time. A unique request ID lets the server recognize a retry and return the original booking.",
     diagramType: "cinebook",
     stages: [
-      ["Booking Request + Idempotency Key"],
-      ["Rate Limiter & Idempotency Check"],
-      ["DB Transaction + Seat Lock (PostgreSQL)"],
-      ["Commit Booking & Evict Redis Cache"],
+      ["Seat request and unique ID"],
+      ["Check for retries and request limits"],
+      ["Lock the seat in PostgreSQL"],
+      ["Save booking and clear the old seat map"],
     ],
   },
   careerai: {
-    category: "Android & Backend · AI Integration",
-    caption: "Mobile client to structured Gemini feedback",
+    category: "Android app",
+    caption: "From a resume to feedback on your phone",
     learned:
-      "How to pass authenticated requests cleanly with an OkHttp interceptor and validate structured LLM responses before persisting and rendering them on Android.",
+      "I used an OkHttp interceptor to attach login credentials to requests. The server checks the format of the AI feedback before saving it for the app.",
     diagramType: "careerai",
     stages: [
       ["Jetpack Compose + Retrofit"],
@@ -197,16 +197,16 @@ export const projectDetails: Record<string, ProjectDetail> = {
     ],
   },
   voyagent: {
-    category: "Agentic AI · Tool Calling & HITL",
-    caption: "Manual agent orchestration, tool use & human approval",
+    category: "Travel assistant",
+    caption: "How the assistant plans a trip",
     learned:
-      "How to maintain valid tool-call and tool-result ordering during conversation summarization, and how to gate sensitive booking actions behind explicit human approval.",
+      "When I shortened long conversations, I had to keep each tool request with its result. I also made the assistant wait for approval before simulating a booking.",
     diagramType: "voyagent",
     stages: [
       ["Travel Request"],
-      ["Manual LangChain Loop (Mistral AI)"],
+      ["Plan with Mistral and LangChain"],
       ["Flights Tool", "Hotels Tool", "Weather Tool"],
-      ["Itinerary Draft → Human Approval Gate"],
+      ["Review and approve the trip"],
       ["Simulated Booking"],
     ],
   },

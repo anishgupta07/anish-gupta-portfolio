@@ -2,6 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+.app-loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #b7cae0;
+  font: 500 13px/1.4 "JetBrains Mono", monospace;
+  letter-spacing: 0.04em;
+}
+.app-loader-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #02040a;
+}
+.app-loader-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.app-loader-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #82e7ff;
+  animation: loaderPulse 1.15s ease-in-out infinite;
+}
+.app-loader-dots i:nth-child(2) {
+  background: #9583ff;
+  animation-delay: 0.16s;
+}
+.app-loader-dots i:nth-child(3) {
+  background: #ce7dff;
+  animation-delay: 0.32s;
+}
+@keyframes loaderPulse {
+  0%, 100% {
+    opacity: 0.32;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-loader-dots i {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
 .network-reader {
   --stage-height: 34svh;
   --paper: #090c17;

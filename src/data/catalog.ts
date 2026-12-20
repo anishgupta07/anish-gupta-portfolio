@@ -4,17 +4,17 @@ const studies = [
     name: "Waymark",
     url: "https://github.com/anishgupta07/waymark-adaptive-rag",
     summary:
-      "Waymark routes a question to documents or web search, combines keyword and vector matches, and checks whether the evidence supports its answer.",
+      "Waymark answers questions using your documents or the web and checks whether the sources support its answers.",
     problem:
-      "A single retrieval strategy handles factual lookups, general questions and time-sensitive queries poorly.",
+      "A question about a document needs a different source from a question about today’s news.",
     solution:
-      "Route questions to a document index, direct generation or web search, then evaluate the answer.",
+      "I built a router that chooses where to look and checks the answer before returning it.",
     architecture:
-      "A LangGraph state machine coordinates routing, retrieval, generation and verification. The API streams progress to the client.",
+      "LangGraph coordinates the search and checks. FastAPI sends progress updates as the answer takes shape.",
     challenges:
-      "Exact identifiers and paraphrases can produce very different retrieval results.",
+      "A search for an exact product code works differently from a search for an idea.",
     decisions:
-      "Combine lexical and semantic rankings through reciprocal rank fusion, then check whether the retrieved context supports the answer.",
+      "I combined keyword and meaning-based search so either kind of match can bring a useful passage to the top.",
     stack: [
       "LangGraph",
       "LangChain",
@@ -33,17 +33,17 @@ const studies = [
     name: "GenomeDL",
     url: "https://github.com/anishgupta07/Deep-Learning-project",
     summary:
-      "GenomeDL explores hereditary cancer variant classification by combining variant annotations with protein embeddings. I compared how each input contributed to predictions.",
+      "I compared how well a model classifies genetic variants linked to hereditary cancer with and without protein sequence data.",
     problem:
-      "Structured variant annotations and protein representations capture different signals.",
+      "The recorded features of a genetic variant and the protein sequence tell us different things.",
     solution:
-      "Combine the two representations in a residual fusion model and evaluate held-out predictions.",
+      "I compared a model that combines both inputs with models that use just one.",
     architecture:
-      "A preprocessing pipeline produces model inputs. FusionResNet brings the modalities together in PyTorch and a calibration stage adjusts confidence estimates.",
+      "A PyTorch network called FusionResNet combines the inputs. A separate step adjusts the confidence scores.",
     challenges:
-      "Understanding generalization requires separating related examples and examining each modality’s contribution.",
+      "Related examples can make a model look better than it is if they appear in both training and test data.",
     decisions:
-      "Compare ablations and evaluate calibration alongside classification performance. The reported evaluations are research experiments.",
+      "I checked each input separately and compared confidence scores with actual results. This is a research experiment.",
     stack: [
       "PyTorch",
       "Scikit-learn",
@@ -60,17 +60,17 @@ const studies = [
     name: "NotesGen AI",
     url: "https://github.com/anishgupta07/NotesGen_AI",
     summary:
-      "NotesGen AI turns long lectures into structured study notes. Its tutor retrieves transcript passages so students can revisit a specific explanation.",
+      "NotesGen AI turns lectures into study notes and points you back to the relevant passage when you ask a question.",
     problem:
-      "Long lectures make it difficult to recover a particular explanation or revisit a topic.",
+      "Finding one explanation in an hour-long recording can take several tries.",
     solution:
-      "Ingest captions or transcribe audio, split the lecture into sections and create a searchable study resource.",
+      "I used captions or transcribed audio to create searchable notes organized by topic.",
     architecture:
-      "A React and TypeScript client calls FastAPI. The backend handles ingestion, LangChain summarization and transcript retrieval with SQLite persistence.",
+      "The React app sends lectures to FastAPI. The server prepares the transcript and stores notes in SQLite.",
     challenges:
-      "Long transcripts can exceed model limits, while follow-up answers need to stay tied to the lecture.",
+      "A long lecture can exceed the amount of text the model can read at once.",
     decisions:
-      "Chunk the transcript, retain chapter context and monitor token use during model calls.",
+      "I split lectures by topic and kept track of how much text each request used.",
     stack: [
       "LangChain",
       "Retrieval Augmented Generation",
@@ -87,17 +87,17 @@ const studies = [
     name: "CineBook",
     url: "https://github.com/anishgupta07/CineBook-Seat-Booking-System-",
     summary:
-      "CineBook handles competing requests for the same cinema seat. Database locks protect reservations, and repeat requests return the original booking.",
+      "I built a movie ticket service that prevents double bookings when several people choose the same seat.",
     problem:
-      "Multiple customers may request the same seat or retry a booking after a delayed response.",
+      "What if two people tap Book at once, or someone taps again because the first reply was slow?",
     solution:
-      "Coordinate seat updates inside a database transaction and reuse the result of an idempotent request.",
+      "I lock the seat while saving a booking and use a request ID to recognize retries.",
     architecture:
-      "Spring Boot services use JPA and PostgreSQL for authoritative booking state, with Redis supporting caching and request limits.",
+      "Spring Boot saves bookings in PostgreSQL. Redis keeps a short-lived copy of the seat map and helps limit repeated requests.",
     challenges:
-      "Prevent double booking while keeping read-heavy seat maps responsive.",
+      "The seat map needs to load quickly, even while people are making reservations.",
     decisions:
-      "Use database locks in the booking path. Redisson distributed locking is documented as an extension point.",
+      "The database makes the final decision about availability. After a booking, I clear the old seat map from Redis.",
     stack: [
       "Spring Boot",
       "Spring Data JPA",
@@ -119,17 +119,17 @@ const studies = [
     name: "CareerAI",
     url: "https://github.com/anishgupta07/CareerAI-app",
     summary:
-      "CareerAI connects an Android app to a Spring Boot API for resume feedback and personalized learning roadmaps. I explored how to turn model output into usable screens.",
+      "CareerAI reviews your resume and suggests what to learn next for the job you want.",
     problem:
-      "Candidates need feedback and a practical plan tailored to their goals.",
+      "A list of missing skills can leave someone wondering where to start.",
     solution:
-      "Generate structured career roadmaps and resume feedback through a mobile interface.",
+      "I paired resume feedback with a learning plan broken into milestones.",
     architecture:
-      "The Compose client calls a Spring Boot backend through Retrofit. The backend integrates Gemini and stores user data in PostgreSQL.",
+      "The Android app calls a Spring Boot service. It asks Gemini for feedback and saves the results in PostgreSQL.",
     challenges:
-      "Generated responses need a predictable shape for persistence and display.",
+      "The app needs to know which parts of a response belong on each screen.",
     decisions:
-      "Validate structured model output and encapsulate authentication headers in an OkHttp interceptor.",
+      "I check the structure of Gemini’s response before saving it. OkHttp handles sign-in information for each request.",
     stack: [
       "Kotlin",
       "Android",
@@ -150,17 +150,17 @@ const studies = [
     name: "Voyagent",
     url: "https://github.com/anishgupta07/Voyagent",
     summary:
-      "Voyagent turns travel requests into structured itineraries with LangChain and Mistral. The agent looks up options and asks for approval before a simulated booking.",
+      "Voyagent plans trips using sample flights, hotels and weather forecasts.",
     problem:
-      "Travel planning combines multi-step lookups with actions that require user consent.",
+      "Looking up a flight and booking it are two different decisions.",
     solution:
-      "Let a conversational agent gather itinerary details and pause before a booking action.",
+      "I let the assistant compare options and ask for approval before the simulated booking.",
     architecture:
-      "A manually orchestrated LangChain loop connects a Mistral model to mock flight, hotel and weather tools.",
+      "I wrote a LangChain loop that lets Mistral call three simulated travel tools.",
     challenges:
-      "Conversation summarization must preserve tool-call and result ordering.",
+      "When a long chat gets summarized, a tool’s response can lose its connection to the original question.",
     decisions:
-      "Gate the booking tool behind human approval and validate input and output around the agent loop.",
+      "I keep each tool request with its result and check for approval before running the booking step.",
     stack: [
       "LangChain",
       "Tool calling",
@@ -170,6 +170,55 @@ const studies = [
     ],
   },
 ];
+export const projectSlug = (name: string) =>
+  name.toLowerCase().replaceAll(" ", "-");
+
+export type ProjectOutcome = { value: string; label: string };
+
+// Verified metrics and scope from the latest role-specific resumes and repository READMEs.
+export const projectOutcomes: Record<string, ProjectOutcome[]> = {
+  Waymark: [
+    { value: "94.2%", label: "Faithfulness · 4 questions (preliminary)" },
+    { value: "91.8%", label: "Relevance · 4 questions (preliminary)" },
+    { value: "3 routes", label: "Docs · Web · Direct" },
+  ],
+  GenomeDL: [
+    { value: "3 setups", label: "Input combinations tested" },
+    { value: "Combined", label: "Variant and protein data" },
+    { value: "Research", label: "Not clinically validated" },
+  ],
+  "NotesGen AI": [
+    { value: "3 inputs", label: "Video · Captions · Audio" },
+    { value: "20 blocks", label: "6 subject templates" },
+    { value: "5 layers", label: "Cache for faster repeat requests" },
+  ],
+  CineBook: [
+    { value: "1 booking", label: "100 simultaneous attempts" },
+    { value: "27 tests", label: "PostgreSQL and Redis" },
+    { value: "10 sec", label: "Seat map cache lifetime" },
+  ],
+  CareerAI: [
+    { value: "10 routes", label: "Spring Boot endpoints" },
+    { value: "3 tables", label: "PostgreSQL schema" },
+    { value: "2 AI flows", label: "Resume review and plans" },
+  ],
+  Voyagent: [
+    { value: "3 tools", label: "Simulated travel APIs" },
+    { value: "Approval", label: "You decide whether to proceed" },
+    { value: "Custom", label: "LangChain workflow" },
+  ],
+};
+
+// Scope and test results from the portfolio and role-specific resumes.
+export const highlights: Record<string, string> = {
+  Waymark: "Preliminary test on four questions: 94.2% faithfulness to sources and 91.8% relevance to the question.",
+  CineBook: "I sent 100 simultaneous requests for one seat. Exactly one succeeded. I also wrote 27 integration tests.",
+  "NotesGen AI": "Students can use video, captions or audio and choose from six subject templates.",
+  GenomeDL: "I tested three model setups on held-out data. This research has no clinical validation.",
+  CareerAI: "I connected the Android app to 10 Spring Boot endpoints and validated AI feedback before saving it.",
+  Voyagent: "You can review and approve the itinerary before the app simulates a booking.",
+};
+
 export const projects = studies.map((study, index) => ({
   ...study,
   features:
@@ -182,6 +231,14 @@ export const projects = studies.map((study, index) => ({
         ]
       : layers[3].nodes[index].items,
 }));
+// Keep the original study indices paired with their features and 3D demos.
+const projectOrder = ["Waymark", "CineBook", "NotesGen AI", "GenomeDL", "CareerAI", "Voyagent"];
+export const projectRank = (name: string) => {
+  const rank = projectOrder.indexOf(name);
+  return rank < 0 ? projectOrder.length : rank;
+};
+export const orderedProjects = [...projects].sort((a, b) => projectRank(a.name) - projectRank(b.name));
+
 export const otherProjects: { name: string; url: string; stack: string[] }[] = [
   {
     name: "Task Manager API",

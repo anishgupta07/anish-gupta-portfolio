@@ -22,6 +22,7 @@ export function ResumeDocument({ track = "ai" }: { track?: ResumeTrackId }) {
         <p className="resume-doc-role">{active.role}</p>
         <div className="resume-doc-links">
           <span>Nagpur, India</span>
+          <a href={`tel:${active.phone.replace(/\s+/g, "")}`}>{active.phone}</a>
           {contactLinks.map((c) => (
             <a
               key={c.label}
@@ -32,11 +33,18 @@ export function ResumeDocument({ track = "ai" }: { track?: ResumeTrackId }) {
               {c.label}
             </a>
           ))}
+          <a
+            href="https://leetcode.com/u/AnishGupta_0708/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            LeetCode
+          </a>
         </div>
       </div>
 
       <section className="resume-doc-section">
-        <h2>Summary</h2>
+        <h2>Professional Summary</h2>
         <p>{active.summary}</p>
       </section>
 
@@ -53,11 +61,23 @@ export function ResumeDocument({ track = "ai" }: { track?: ResumeTrackId }) {
         <h2>Technical Projects</h2>
         {active.projects.map((p) => (
           <div className="resume-doc-project" key={p.name}>
-            <h3>
-              <a href={p.url} target="_blank" rel="noreferrer">
-                {p.name}
-              </a>
-            </h3>
+            <div className="resume-doc-project-head">
+              <h3>
+                <a href={p.url} target="_blank" rel="noreferrer">
+                  {p.name}
+                </a>
+              </h3>
+              {p.liveUrl && (
+                <a
+                  className="resume-doc-live"
+                  href={p.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {p.liveLabel ?? "Live"} ↗
+                </a>
+              )}
+            </div>
             <p className="resume-doc-stack">{p.stack}</p>
             <ul>
               {p.points.map((pt) => (
@@ -79,6 +99,15 @@ export function ResumeDocument({ track = "ai" }: { track?: ResumeTrackId }) {
           ))}
         </dl>
       </section>
+
+      <section className="resume-doc-section">
+        <h2>Achievements &amp; Recognition</h2>
+        <ul className="resume-doc-achievements">
+          {active.achievements.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
     </article>
   );
 }
@@ -86,6 +115,7 @@ export function ResumeDocument({ track = "ai" }: { track?: ResumeTrackId }) {
 export default function ResumeModal({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [track, setTrack] = useState<ResumeTrackId>(() => getPreferredResumeTrack());
+  const [mode, setMode] = useState<"html" | "pdf">("html");
   const active = RESUME_TRACKS.find((t) => t.id === track) ?? RESUME_TRACKS[0];
 
   useEffect(() => {
@@ -120,8 +150,16 @@ export default function ResumeModal({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className="resume-tool-actions">
+          <button
+            type="button"
+            className="resume-mode-toggle"
+            aria-pressed={mode === "pdf"}
+            onClick={() => setMode((m) => (m === "html" ? "pdf" : "html"))}
+          >
+            {mode === "pdf" ? "Readable view" : "PDF preview"}
+          </button>
           <a href={active.url} target="_blank" rel="noreferrer">
-            Open PDF
+            Open PDF ↗
           </a>
           <a href={active.url} download={active.filename}>
             Download PDF
@@ -133,14 +171,18 @@ export default function ResumeModal({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="resume-modal-viewer">
-        <object
-          key={active.id}
-          type="application/pdf"
-          data={active.url + "#toolbar=1&navpanes=0&view=FitH"}
-          aria-label={`Anish Gupta ${active.label} resume PDF`}
-        >
+        {mode === "pdf" ? (
+          <object
+            key={active.id}
+            type="application/pdf"
+            data={active.url + "#toolbar=1&navpanes=0&view=FitH"}
+            aria-label={`Anish Gupta ${active.label} resume PDF`}
+          >
+            <ResumeDocument track={track} />
+          </object>
+        ) : (
           <ResumeDocument track={track} />
-        </object>
+        )}
       </div>
     </dialog>
   );

@@ -5,7 +5,7 @@
   isolation: isolate;
   background: #02040a;
   color: #f2f7ff;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   overscroll-behavior: none;
 }
 .brain-outline {
@@ -13,157 +13,6 @@
   inset: 8%;
   width: 84%;
   height: 84%;
-}
-.opening-copy {
-  position: absolute;
-  top: max(16px, 3svh, env(safe-area-inset-top));
-  left: max(16px, 2.5vw, env(safe-area-inset-left));
-  width: min(33vw, 30rem);
-  pointer-events: none;
-  text-align: left;
-}
-.opening-copy h1 {
-  margin: 0;
-  font: 700 clamp(2rem, 4.2vw, 4.5rem)/1.04 "Space Grotesk", sans-serif;
-  letter-spacing: -0.045em;
-  color: #f2f7ff;
-}
-.opening-copy small {
-  display: block;
-  margin-bottom: 0.5em;
-  color: #99d9e8;
-  font: 500 clamp(0.65rem, 0.8vw, 0.76rem)/1.3 "JetBrains Mono", monospace;
-  letter-spacing: 0.1em;
-}
-.opening-copy h2 {
-  margin: 0.24em 0 0;
-  font: 500 clamp(1.2rem, 2vw, 2.25rem)/1.12 "Space Grotesk", sans-serif;
-  letter-spacing: -0.035em;
-  color: #d7d2f3;
-}
-.opening-copy p {
-  max-width: min(26ch, 24vw);
-  margin: 0.5em 0 0;
-  font: 400 clamp(1rem, 1vw, 1.125rem)/1.4 Inter, sans-serif;
-  color: #d5dfee;
-  text-wrap: balance;
-}
-.cursor-instruction { display: none; }
-@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) and (prefers-reduced-motion: no-preference) {
-  .cursor-instruction {
-    display: block;
-    margin-top: 0.7em;
-    color: #a0bbc9;
-    font: 400 0.77rem/1.35 Inter, sans-serif;
-  }
-}
-@media (max-aspect-ratio: 1/1) {
-  .opening-copy {
-    inset-inline: 16px;
-    width: auto;
-    text-align: left;
-  }
-  .opening-copy h1 { font-size: clamp(2rem, 9vw, 4rem); }
-  .opening-copy p { max-width: 36ch; }
-}
-@media (orientation: landscape) {
-  .cursor-instruction {
-    position: fixed;
-    bottom: max(34px, env(safe-area-inset-bottom));
-    left: max(16px, 2.5vw, env(safe-area-inset-left));
-    margin: 0;
-  }
-}
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
-  .opening-copy { top: max(10px, env(safe-area-inset-top)); }
-  .opening-copy p { max-width: 22vw; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .opening-copy {
-    top: max(8px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
-    width: 28vw;
-  }
-  .opening-copy h1 { font-size: clamp(1.375rem, 3.4vw, 2rem); }
-  .opening-copy h2 { font-size: 1rem; }
-  .opening-copy p { max-width: 21vw; font-size: 0.84rem; }
-}
-.scroll-hint {
-  position: absolute;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  min-height: 44px;
-  padding: 0 10px;
-  color: #d5dfee;
-  font: 500 0.875rem/1.4 Inter, sans-serif;
-  white-space: nowrap;
-}
-.scroll-hint span {
-  margin-inline-start: 0.25em;
-  color: #8bdcff;
-}
-.scroll-hint:hover,
-.scroll-hint:focus-visible {
-  opacity: 1;
-  color: white;
-}
-.neuron-thread {
-  position: absolute;
-  right: clamp(4px, 1.8vw, 30px);
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 20;
-}
-.neuron-thread:before {
-  content: "";
-  width: 1px;
-  background: #43547788;
-  position: absolute;
-  inset: 6px auto;
-}
-.neuron-thread button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: clamp(10px, 2.7svh, 24px);
-}
-.neuron-thread button:after {
-  content: "";
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--thread-color);
-  opacity: 0.55;
-}
-.neuron-thread [aria-current]:after,
-.neuron-thread button:hover:after {
-  width: 7px;
-  height: 7px;
-  opacity: 1;
-  box-shadow: 0 0 9px var(--thread-color);
-}
-@font-face {
-  font-family: "Space Grotesk";
-  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2");
-  font-weight: 300 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
-  font-weight: 100 800;
-  font-display: swap;
 }
 .sphere-copy {
   --hue: #8bdcff;
@@ -430,12 +279,38 @@
   margin: 0 0 12px;
   z-index: 2;
 }
+.resume-nav-links,
 .resume-track-switch,
 .resume-tool-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+.resume-nav-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #0f172a;
+  font: 600 13px/1.3 Inter, sans-serif;
+  text-decoration: none;
+}
+.resume-nav-links a:hover {
+  background: #e2e8f0;
+}
+.resume-tool-actions .resume-mode-toggle {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+.resume-tool-actions .resume-mode-toggle[aria-pressed="true"] {
+  background: #0f4c64;
+  color: #ffffff;
+  border-color: #0f4c64;
 }
 .resume-track-switch button {
   padding: 7px 12px;
@@ -468,6 +343,26 @@
   border: 1px solid #cbd5e1;
   border-radius: 6px;
 }
+.resume-doc-project-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.resume-doc-live {
+  font: 600 12.5px/1.3 "JetBrains Mono", monospace;
+}
+.resume-doc-achievements {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  color: #334155;
+  font-size: 14.5px;
+  display: grid;
+  gap: 4px;
+}
+
 .resume-doc-stack {
   font: 500 12.5px/1.4 "JetBrains Mono", monospace;
   color: #475569;
@@ -603,9 +498,7 @@
   .project-flow p {
     font-size: 13px;
   }
-  .neuron-thread {
-    right: 1px;
-  }
+
 }
 @media (prefers-reduced-motion: reduce) {
   .signal-flow {
@@ -646,4 +539,12 @@
   .resume-page {
     padding: 0;
   }
+}
+
+.resume-document { overflow-wrap: anywhere; }
+@media (max-width:600px) {
+  .resume-document { padding: 16px 0; }
+  .resume-page, .brain-resume { padding: 14px; }
+  .resume-page .resume-tools, .brain-resume .resume-tools { position: static; }
+  .resume-doc-edu { flex-wrap: wrap; }
 }

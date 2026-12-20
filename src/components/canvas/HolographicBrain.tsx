@@ -5,11 +5,11 @@ const vertex = `attribute float ridge; varying float g;varying vec3 N;varying ve
 void main(){g=ridge;vec4 p=modelViewMatrix*vec4(position,1.);N=normalize(normalMatrix*normal);V=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`;
 const fragment = `varying float g;varying vec3 N;varying vec3 V;uniform vec3 tint;uniform float visibility;
 void main(){float rim=pow(clamp(1.-abs(dot(normalize(N),normalize(V))),0.,1.),2.1);float crease=smoothstep(.68,.98,g);float a=(.025+.22*rim+.19*crease)*visibility;gl_FragColor=vec4(tint*(.48+rim*.7+crease*.62),a);}`;
-function surface(side: number, part: "cortex" | "cerebellum" | "stem") {
+function surface(light: boolean, side: number, part: "cortex" | "cerebellum" | "stem") {
   const geo = new T.SphereGeometry(
     1,
-    part === "stem" ? 32 : 160,
-    part === "stem" ? 24 : 112,
+    part === "stem" ? 32 : light ? 88 : 160,
+    part === "stem" ? 24 : light ? 64 : 112,
   );
   const pos = geo.attributes.position;
   const ridges = new Float32Array(pos.count);
@@ -70,21 +70,23 @@ function surface(side: number, part: "cortex" | "cerebellum" | "stem") {
   return geo;
 }
 export default function HolographicBrain({
+  light,
   stop,
   reduced,
 }: {
+  light: boolean;
   stop: number;
   reduced: boolean;
 }) {
   const anatomy = useMemo(
     () => [
-      surface(-1, "cortex"),
-      surface(1, "cortex"),
-      surface(-1, "cerebellum"),
-      surface(1, "cerebellum"),
-      surface(0, "stem"),
+      surface(light, -1, "cortex"),
+      surface(light, 1, "cortex"),
+      surface(light, -1, "cerebellum"),
+      surface(light, 1, "cerebellum"),
+      surface(light, 0, "stem"),
     ],
-    [],
+    [light],
   );
   const materials = useMemo(
     () =>
@@ -128,11 +130,12 @@ export default function HolographicBrain({
   useEffect(
     () => () => {
       anatomy.forEach((g) => g.dispose());
-      materials.forEach((m) => m.dispose());
+
       flecks.dispose();
     },
-    [anatomy, materials, flecks],
+    [anatomy, flecks],
   );
+  useEffect(() => () => materials.forEach(m => m.dispose()), [materials]);
   return (
     <group>
       {anatomy.map((g, i) => (

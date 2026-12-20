@@ -1,4 +1,5 @@
-import { useState } from "react";
+import DemoLink from "../DemoLink";
+import { useRef, useState } from "react";
 import {
   ArrowUpRight,
   Cpu,
@@ -13,7 +14,7 @@ import {
   MapPin,
 } from "lucide-react";
 import type { Neuron, ProjectNeuron } from "../../data/portfolioData";
-import { projects, contactLinks, learningProjects } from "../../data/catalog";
+import { projectOutcomes, projects, contactLinks, learningProjects } from "../../data/catalog";
 import {
   aiLearningAreas,
   learningProgression,
@@ -40,50 +41,50 @@ const PROJECT_SCENARIOS: Record<
   waymark: {
     promptA: "Document question",
     promptB: "Current event",
-    resultA: "Routes to FAISS + BM25 index, merges via RRF, and checks evidence.",
-    resultB: "Routes to web search fallback, synthesizes answer, and verifies grounding.",
+    resultA: "Waymark looks for matching words and similar meanings, then checks the answer against the passages it found.",
+    resultB: "Waymark searches the web for recent information and checks the answer against those sources.",
     highlightA: "Document Index (FAISS + BM25)",
     highlightB: "Web Search",
   },
   genomedl: {
     promptA: "Combined inputs",
-    promptB: "Ablate embeddings",
-    resultA: "Fuses structured variant annotations with ESM-2 protein embeddings in FusionResNet.",
-    resultB: "Evaluates annotation-only baseline to measure protein embedding contribution.",
-    highlightA: "Feature Alignment & Fusion",
+    promptB: "Annotations only",
+    resultA: "The model uses both the variant’s recorded features and information from the protein sequence.",
+    resultB: "I leave out the protein data to see how much it changes the predictions.",
+    highlightA: "Combine the inputs",
     highlightB: "Variant Annotations",
   },
   "notesgen-ai": {
     promptA: "Study notes",
     promptB: "Tutor question",
-    resultA: "Chunks lecture transcript by section and generates structured study notes.",
-    resultB: "Retrieves relevant transcript passages from SQLite to ground tutor answers.",
-    highlightA: "LangChain Study Notes",
-    highlightB: "Grounded RAG Tutor",
+    resultA: "NotesGen splits the transcript into topics and writes notes for each one.",
+    resultB: "The tutor finds the relevant part of the lecture and uses it to answer your question.",
+    highlightA: "Create study notes",
+    highlightB: "Ask about the lecture",
   },
   cinebook: {
     promptA: "Reserve seat A4",
     promptB: "Retry reservation",
-    resultA: "Acquires pessimistic DB lock on seat A4, commits booking, evicts Redis cache.",
-    resultB: "Detects existing idempotency key and returns the original booking safely.",
-    highlightA: "DB Transaction + Seat Lock (PostgreSQL)",
-    highlightB: "Rate Limiter & Idempotency Check",
+    resultA: "CineBook locks A4 while it saves your booking, then clears the old seat map.",
+    resultB: "CineBook recognizes the request ID and returns the booking you already made.",
+    highlightA: "Lock the seat in PostgreSQL",
+    highlightB: "Check for retries and request limits",
   },
   careerai: {
     promptA: "Resume feedback",
     promptB: "Learning roadmap",
-    resultA: "Sends profile over Retrofit + JWT; Gemini returns validated feedback schema.",
-    resultB: "Generates structured milestone roadmap persisted in PostgreSQL.",
+    resultA: "The app sends your profile to the server, which checks Gemini’s feedback before showing it to you.",
+    resultB: "CareerAI breaks your goal into milestones and saves the plan so you can revisit it.",
     highlightA: "Google Gemini (Structured Output)",
     highlightB: "PostgreSQL & Mobile View",
   },
   voyagent: {
     promptA: "Plan itinerary",
     promptB: "Approve booking",
-    resultA: "Mistral loop invokes mock flight, hotel, and weather tools to draft an itinerary.",
-    resultB: "Pauses at human-in-the-loop gate before releasing the simulated booking tool.",
+    resultA: "The assistant checks sample flight, hotel and weather data to put together a trip.",
+    resultB: "The assistant waits for your approval before it simulates a booking. No real reservation is made.",
     highlightA: "Flights Tool",
-    highlightB: "Itinerary Draft → Human Approval Gate",
+    highlightB: "Review and approve the trip",
   },
 };
 
@@ -237,6 +238,7 @@ function ProductImage({ id }: { id: string }) {
 }
 
 function ProjectChapter({ node }: { node: ProjectNeuron }) {
+  const enlarged = useRef<HTMLDialogElement>(null);
   const [alternate, setAlternate] = useState(false);
   const project = projects.find((p) => p.url === node.url)!;
   const details = projectDetails[node.id];
@@ -251,6 +253,7 @@ function ProjectChapter({ node }: { node: ProjectNeuron }) {
           <h1>{project.name}</h1>
         </div>
         <div className="project-header-actions">
+          <DemoLink name={project.name} className="chapter-action" />
           {node.id === "genomedl" && (
             <span className="research-badge">Research experiment · Not clinically validated</span>
           )}
@@ -261,7 +264,7 @@ function ProjectChapter({ node }: { node: ProjectNeuron }) {
             rel="noreferrer"
           >
             <Github size={17} aria-hidden="true" />
-            <span>GitHub Repository</span>
+            <span>GitHub</span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
@@ -271,29 +274,47 @@ function ProjectChapter({ node }: { node: ProjectNeuron }) {
         <div className="project-copy">
           <p className="project-summary">{project.summary}</p>
 
-          <div className="project-block">
-            <h3>Problem addressed</h3>
-            <p>{project.problem}</p>
-          </div>
-
-          <div className="project-block">
-            <h3>Key features</h3>
-            <ul className="feature-list">
-              {project.features.slice(0, 4).map((feature) => (
-                <li key={feature}>{feature}</li>
+          {projectOutcomes[project.name] && (
+            <dl className="project-outcomes" aria-label="Measured outcomes and scope">
+              {projectOutcomes[project.name].map((item) => (
+                <div key={item.label}>
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
               ))}
-            </ul>
-          </div>
+            </dl>
+          )}
 
-          <div className="project-block">
-            <h3>What I explored</h3>
-            <p>{details.learned}</p>
-          </div>
+          <p className="project-stack-inline">
+            {project.stack.slice(0, 6).join(" · ")}
+          </p>
 
-          <div className="project-block">
-            <h3>Technologies</h3>
-            <p className="tech-line">{project.stack.slice(0, 8).join(" · ")}</p>
-          </div>
+          <details className="project-more">
+            <summary>Engineering details</summary>
+            <div className="project-block">
+              <h3>The problem</h3>
+              <p>{project.problem}</p>
+            </div>
+
+            <div className="project-block">
+              <h3>Key features</h3>
+              <ul className="feature-list">
+                {project.features.slice(0, 4).map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="project-block">
+              <h3>What I learned</h3>
+              <p>{details.learned}</p>
+            </div>
+
+            <div className="project-block">
+              <h3>Technologies</h3>
+              <p className="tech-line">{project.stack.join(" · ")}</p>
+            </div>
+          </details>
         </div>
 
         <div className="chapter-visual">
@@ -306,10 +327,33 @@ function ProjectChapter({ node }: { node: ProjectNeuron }) {
             highlight={alternate ? scenario.highlightB : scenario.highlightA}
           />
 
+          <button type="button" className="expand-diagram" onClick={() => enlarged.current?.showModal()}>
+            Enlarge diagram ↗
+          </button>
+          <dialog
+            className="diagram-view"
+            ref={enlarged}
+            aria-label={project.name + " architecture"}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) enlarged.current?.close();
+            }}
+          >
+            <div className="diagram-view-head">
+              <span>{project.name} · Architecture</span>
+              <button type="button" onClick={() => enlarged.current?.close()}>
+                Close ×
+              </button>
+            </div>
+            <Diagram
+              rows={details.stages}
+              caption={details.caption}
+              highlight={alternate ? scenario.highlightB : scenario.highlightA}
+            />
+          </dialog>
           {scenario && (
             <div className="scenario-box">
               <div className="scenario-head">
-                <span>Interactive path</span>
+                <span>Try an example</span>
                 <div className="scenario-tabs" role="group" aria-label="Scenario toggle">
                   <button
                     type="button"
@@ -356,11 +400,11 @@ function ResumeChapter({
 
   return (
     <article className="chapter resume-chapter">
-      <small>OUTPUT LAYER · RESUME</small>
+      <small>RESUME &amp; CONTACT</small>
       <div className="chapter-split">
         <div>
-          <h1>The Journey So Far</h1>
-          <h2 className="resume-subtitle">Still learning. Still building.</h2>
+          <h1>Let’s talk</h1>
+          <h2 className="resume-subtitle">AI engineering or Java backend?</h2>
           <p>{description}</p>
 
           <div className="resume-tracks" role="group" aria-label="Resume focus">
@@ -418,21 +462,14 @@ function ResumeChapter({
 
         <figure className="resume-preview">
           <figcaption className="resume-preview-head">
-            <span>{active.label} · PDF Preview</span>
+            <span>{active.label} · Resume preview</span>
             <a href={active.url} target="_blank" rel="noreferrer">
               Open full PDF <ExternalLink size={12} aria-hidden="true" />
             </a>
           </figcaption>
-          <object
-            key={active.id}
-            type="application/pdf"
-            data={active.url + "#toolbar=0&navpanes=0&view=FitH"}
-            aria-label={`Anish Gupta ${active.label} resume PDF preview`}
-          >
-            <div className="resume-mini-fallback">
-              <ResumeDocument track={track} />
-            </div>
-          </object>
+          <div className="resume-mini-fallback">
+            <ResumeDocument track={track} />
+          </div>
         </figure>
       </div>
     </article>
@@ -455,7 +492,7 @@ export function NeuronChapter({
   if (node.id === "education") {
     return (
       <article className="chapter story">
-        <small>INPUT LAYER · EDUCATION</small>
+        <small>EDUCATION · 2024–2028</small>
         <h1>Ramdeobaba University</h1>
         <div className="education-details">
           <div className="education-row">
@@ -471,7 +508,7 @@ export function NeuronChapter({
           </div>
         </div>
         <p className="story-lead">
-          My degree combines hardware foundations and core computer science, giving me the context to explore systems programming, backend engineering, and artificial intelligence.
+          My degree covers both electronics and software. Outside class, I put what I learn to work by building mobile apps, web services and AI tools.
         </p>
       </article>
     );
@@ -480,23 +517,23 @@ export function NeuronChapter({
   if (node.id === "goal") {
     return (
       <article className="chapter story">
-        <small>INPUT LAYER · CAREER GOAL</small>
-        <h1>Becoming an AI Engineer</h1>
+        <small>CAREER GOAL</small>
+        <h1>Why I want to build AI</h1>
         <p className="story-lead">
-          I want to build intelligent software that solves practical problems. Three focused objectives guide my work right now:
+          I want to build AI tools people can check for themselves. For a study assistant, that means being able to trace an answer back to the lecture.
         </p>
         <ol className="objectives">
           <li>
             <span>01</span>
-            <div>Understanding artificial intelligence.</div>
+            <div>Find the passage that answers the student’s question.</div>
           </li>
           <li>
             <span>02</span>
-            <div>Becoming a better programmer.</div>
+            <div>Check whether the answer agrees with that passage.</div>
           </li>
           <li>
             <span>03</span>
-            <div>Learning through practical projects.</div>
+            <div>Show the student where to look in the lecture.</div>
           </li>
         </ol>
       </article>
@@ -506,7 +543,7 @@ export function NeuronChapter({
   if (!skillNotes[node.id]) {
     return (
       <article className="chapter story">
-        <small>LEARNING JOURNEY · {node.title.toUpperCase()}</small>
+        <small>{node.title.toUpperCase()}</small>
         <h1>{node.heading}</h1>
         <p className="story-lead">{node.description}</p>
         <ProgressionTrail currentId={node.id} />
@@ -521,8 +558,8 @@ export function NeuronChapter({
     <article className="chapter skill-chapter">
       <small>
         {isEngineering
-          ? `LEARNING JOURNEY · ${node.id === "ml" ? "MOBILE DEVELOPMENT" : "BACKEND ENGINEERING"}`
-          : "AI EXPLORATION · OVERLAPPING LEARNING AREAS"}
+          ? `${node.id === "ml" ? "MOBILE DEVELOPMENT" : "BACKEND ENGINEERING"}`
+          : "HOW I USE AI"}
       </small>
       <h1>{node.title}</h1>
 
@@ -544,7 +581,7 @@ export function NeuronChapter({
         <div>
           <p>{node.description}</p>
           <div className="project-block">
-            <h3>Practical projects</h3>
+            <h3>Where I used this</h3>
             <div className="project-links-list">
               {(learningProjects[node.id] ?? []).map((p) => (
                 <a key={p.url} href={p.url} target="_blank" rel="noreferrer">

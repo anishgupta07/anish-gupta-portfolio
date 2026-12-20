@@ -11,7 +11,7 @@ export default function CameraRig({
   stop: number;
   reduced: boolean;
 }) {
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
   const path = useRef<{
     p: T.CubicBezierCurve3;
     a: T.Vector3;
@@ -20,23 +20,32 @@ export default function CameraRig({
     duration: number;
   } | null>(null);
   const look = useRef(new T.Vector3(0, -0.18, 0));
-  const start = useRef(true);
+  const lastStop = useRef<number | null>(null);
   const v = useRef(new T.Vector3());
   useLayoutEffect(() => {
     const n = neurons[stop - 1],
       target = n ? new T.Vector3(...n.position) : new T.Vector3(0, -0.2, 0);
-    const wide = Math.max(5.65, 8.3 / (size.width / size.height));
+    const aspect = size.width / size.height;
+    const stacked = aspect < 1.1;
+    const wide = stacked ? Math.max(11.8, 8.4 / aspect) : Math.max(7.55, 13.6 / aspect);
+    // Frame the overview beside the introduction, keeping chapter targets centered.
+    if (!n) {
+      const offset = stacked ? new T.Vector3(0, 1, 0) : new T.Vector3(-1, 0, -0.24);
+      target.addScaledVector(offset.normalize(), wide * 0.768 * (stacked ? 0.109 : 0.19 * aspect));
+    }
     const end = n
       ? target.clone().addScaledVector(viewDirection, insideDistance)
       : target
           .clone()
           .add(new T.Vector3(-0.24, 0.18, 1).normalize().multiplyScalar(wide));
-    if (start.current || reduced) {
+    const resizeOrMount = lastStop.current === null || lastStop.current === stop;
+    lastStop.current = stop;
+    if (resizeOrMount || reduced) {
       camera.position.copy(end);
       look.current.copy(target);
       camera.lookAt(target);
       path.current = null;
-      start.current = false;
+      invalidate();
       return;
     }
     const origin = camera.position.clone(),
@@ -51,9 +60,9 @@ export default function CameraRig({
       a: look.current.clone(),
       b: target,
       time: 0,
-      duration: Math.min(2.2, 1.05 + span * 0.18),
+      duration: Math.min(1.3, 0.65 + span * 0.12),
     };
-  }, [stop, reduced, camera, size.width, size.height]);
+  }, [stop, reduced, camera, size.width, size.height, invalidate]);
   useFrame((_, dt) => {
     const f = path.current;
     if (!f) return;
@@ -65,6 +74,7 @@ export default function CameraRig({
     look.current.lerpVectors(f.a, f.b, e);
     camera.lookAt(look.current);
     if (t === 1) path.current = null;
+    else invalidate();
   }, -1);
   return null;
 }

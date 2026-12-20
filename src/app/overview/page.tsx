@@ -1,3 +1,4 @@
+import DemoLink from "../../components/DemoLink";
 import Link from "../../components/ui/TextLink";
 import {
   BookOpen,
@@ -8,7 +9,7 @@ import {
   Mail,
   Smartphone,
 } from "lucide-react";
-import { projects, contactLinks } from "../../data/catalog";
+import { orderedProjects as projects, contactLinks } from "../../data/catalog";
 import styles from "../portfolio.module.css";
 
 const skills = [
@@ -40,7 +41,7 @@ const skills = [
     title: "Application development",
     icon: Smartphone,
     description:
-      "I connect mobile interfaces to backend services and turn structured model responses into features people can use.",
+      "I built an Android app that shows resume feedback and a step-by-step learning plan.",
     tools: "Kotlin · Jetpack Compose · Retrofit",
     example: "CareerAI",
   },
@@ -58,6 +59,7 @@ export default function Page() {
             <span>Anish Gupta</span>
           </a>
           <div>
+            <Link href="/">← Back to brain</Link>
             <a href="#skills">Skills</a>
             <a href="#projects">Projects</a>
             <a href="#contact">Contact</a>
@@ -89,7 +91,7 @@ export default function Page() {
           </div>
           <figure className={styles.figure}>
             <figcaption>Inside Waymark</figcaption>
-            <p>How a document question becomes a grounded answer</p>
+            <p>How Waymark checks an answer against your documents</p>
             <ol>
               <li>
                 <strong>Route the question</strong>
@@ -136,6 +138,7 @@ export default function Page() {
             >
               <div>
                 <h3>{p.name}</h3>
+                <DemoLink name={p.name} />
                 <a href={p.url} aria-label={p.name + " on GitHub"}>
                   Source on GitHub
                 </a>

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as T from "three";
 import { neurons } from "../../data/portfolioData";
 
@@ -117,24 +117,83 @@ const allPulses = [
   ...cortexFibers.map((f) => ({ curve: f.curve, to: -1, from: -1, primary: false })),
 ];
 
+// Precompute static synapse vertex positions once; only vertex colors update per stop/visited change.
+const edgePositions = (() => {
+  const pos: number[] = [];
+  const pushCurve = (curve: T.CubicBezierCurve3) => {
+    const path = curve.getPoints(22);
+    for (let i = 1; i < path.length; i++) {
+      const prev = path[i - 1];
+      const curr = path[i];
+      pos.push(prev.x, prev.y, prev.z, curr.x, curr.y, curr.z);
+    }
+  };
+  links.forEach(({ curve }) => pushCurve(curve));
+  cortexFibers.forEach(({ curve }) => pushCurve(curve));
+  return new Float32Array(pos);
+})();
+
+const edgeColorScratchA = new T.Color();
+const edgeColorScratchB = new T.Color();
+const neuronColors = neurons.map((n) => new T.Color(n.color));
+const cortexColorPairs = cortexFibers.map((f) => ({
+  from: new T.Color(f.fromColor),
+  to: new T.Color(f.toColor),
+}));
+
+export type NeuronHoverInfo = {
+  title: string;
+  layer: string;
+  color: string;
+  x: number;
+  y: number;
+};
+
 export default function NeuralNetwork({
   stop,
   visited,
   reduced,
   onPick,
+  onHover,
 }: {
   stop: number;
   visited: Set<number>;
   reduced: boolean;
   onPick: (s: number) => void;
+  onHover?: (info: NeuronHoverInfo | null) => void;
 }) {
+  const [hovered, setHovered] = useState(false);
   const selected = neurons[stop - 1];
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    gl.domElement.style.cursor = !stop && hovered ? "pointer" : "";
+    return () => {
+      gl.domElement.style.cursor = "";
+    };
+  }, [gl, stop, hovered]);
+  useEffect(() => {
+    if (stop) {
+      setHovered(false);
+      onHover?.(null);
+    }
+  }, [stop, onHover]);
   const pulse = useRef<T.InstancedMesh>(null);
   const dummy = useMemo(() => new T.Object3D(), []);
-  const edges = useMemo(() => {
-    const pos: number[] = [],
-      rgb: number[] = [];
-    links.forEach(({ from, to, curve, primary }) => {
+  const geometry = useMemo(() => {
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.BufferAttribute(edgePositions, 3));
+    g.setAttribute(
+      "color",
+      new T.BufferAttribute(new Float32Array(edgePositions.length), 3),
+    );
+    return g;
+  }, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => {
+    const colorAttr = geometry.getAttribute("color") as T.BufferAttribute;
+    const arr = colorAttr.array as Float32Array;
+    let offset = 0;
+    links.forEach(({ from, to, primary }) => {
       const active = stop === 19 || to === stop - 1 || from === stop - 1;
       const level = primary
         ? active
@@ -147,42 +206,38 @@ export default function NeuralNetwork({
         : active
           ? 0.48
           : 0.3;
-      const path = curve.getPoints(22);
-      path.slice(1).forEach((v, i) => {
-        for (const [p, t] of [
-          [path[i], i / 22],
-          [v, (i + 1) / 22],
-        ] as const) {
-          pos.push(p.x, p.y, p.z);
-          const c = new T.Color(neurons[from].color)
-            .lerp(new T.Color(neurons[to].color), t)
-            .multiplyScalar(level);
-          rgb.push(c.r, c.g, c.b);
-        }
-      });
+      const cFrom = neuronColors[from];
+      const cTo = neuronColors[to];
+      for (let i = 0; i < 22; i++) {
+        const t0 = i / 22;
+        const t1 = (i + 1) / 22;
+        edgeColorScratchA.copy(cFrom).lerp(cTo, t0).multiplyScalar(level);
+        edgeColorScratchB.copy(cFrom).lerp(cTo, t1).multiplyScalar(level);
+        arr[offset++] = edgeColorScratchA.r;
+        arr[offset++] = edgeColorScratchA.g;
+        arr[offset++] = edgeColorScratchA.b;
+        arr[offset++] = edgeColorScratchB.r;
+        arr[offset++] = edgeColorScratchB.g;
+        arr[offset++] = edgeColorScratchB.b;
+      }
     });
-    cortexFibers.forEach(({ curve, fromColor, toColor }) => {
-      const level = stop ? 0.28 : 0.2;
-      const path = curve.getPoints(22);
-      path.slice(1).forEach((v, i) => {
-        for (const [p, t] of [
-          [path[i], i / 22],
-          [v, (i + 1) / 22],
-        ] as const) {
-          pos.push(p.x, p.y, p.z);
-          const c = new T.Color(fromColor)
-            .lerp(new T.Color(toColor), t)
-            .multiplyScalar(level);
-          rgb.push(c.r, c.g, c.b);
-        }
-      });
+    const cortexLevel = stop ? 0.28 : 0.2;
+    cortexColorPairs.forEach(({ from: cFrom, to: cTo }) => {
+      for (let i = 0; i < 22; i++) {
+        const t0 = i / 22;
+        const t1 = (i + 1) / 22;
+        edgeColorScratchA.copy(cFrom).lerp(cTo, t0).multiplyScalar(cortexLevel);
+        edgeColorScratchB.copy(cFrom).lerp(cTo, t1).multiplyScalar(cortexLevel);
+        arr[offset++] = edgeColorScratchA.r;
+        arr[offset++] = edgeColorScratchA.g;
+        arr[offset++] = edgeColorScratchA.b;
+        arr[offset++] = edgeColorScratchB.r;
+        arr[offset++] = edgeColorScratchB.g;
+        arr[offset++] = edgeColorScratchB.b;
+      }
     });
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-    g.setAttribute("color", new T.Float32BufferAttribute(rgb, 3));
-    return g;
-  }, [stop, visited]);
-  useEffect(() => () => edges.dispose(), [edges]);
+    colorAttr.needsUpdate = true;
+  }, [geometry, stop, visited]);
   useFrame(({ clock, camera }) => {
     if (!pulse.current) return;
     allPulses.forEach(({ curve, to, from, primary }, i) => {
@@ -209,7 +264,7 @@ export default function NeuralNetwork({
   });
   return (
     <group>
-      <lineSegments geometry={edges}>
+      <lineSegments geometry={geometry}>
         <lineBasicMaterial
           vertexColors
           transparent
@@ -238,7 +293,42 @@ export default function NeuralNetwork({
           <group
             key={n.id}
             position={n.position}
+            onPointerOver={
+              stop
+                ? undefined
+                : (e) => {
+                    e.stopPropagation();
+                    setHovered(true);
+                    onHover?.({
+                      title: n.layer === "Projects" && n.heading ? n.heading : n.title,
+                      layer: n.layer,
+                      color: n.color,
+                      x: e.clientX,
+                      y: e.clientY,
+                    });
+                  }
+            }
+            onPointerMove={
+              stop
+                ? undefined
+                : (e) => {
+                    e.stopPropagation();
+                    onHover?.({
+                      title: n.layer === "Projects" && n.heading ? n.heading : n.title,
+                      layer: n.layer,
+                      color: n.color,
+                      x: e.clientX,
+                      y: e.clientY,
+                    });
+                  }
+            }
+            onPointerOut={() => {
+              setHovered(false);
+              onHover?.(null);
+            }}
             onClick={(e) => {
+              setHovered(false);
+              onHover?.(null);
               e.stopPropagation();
               onPick(i + 1);
             }}

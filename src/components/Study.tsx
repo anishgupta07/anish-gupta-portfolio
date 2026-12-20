@@ -4,7 +4,6 @@ export default function Study({ name }: { name: string }) {
   if (!project) return null;
   return (
     <article className="study">
-      <p>{project.summary}</p>
       {[
         ["Problem", project.problem],
         ["Solution", project.solution],
@@ -28,7 +27,6 @@ export default function Study({ name }: { name: string }) {
           <span key={s}>{s}</span>
         ))}
       </div>
-      <a href={project.url}>View GitHub repository</a>
     </article>
   );
 }

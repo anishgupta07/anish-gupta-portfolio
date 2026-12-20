@@ -1,16 +1,9 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Activity, CalendarDays, ExternalLink, Flame, Trophy } from "lucide-react";
-import snapshot from "../../data/leetcode.json";
+import { Activity, CalendarDays, ExternalLink, Flame, RefreshCw, Trophy } from "lucide-react";
+import { LEETCODE_PROFILE_URL, LEETCODE_USERNAME, type LeetCodeCounts, type LeetCodeData } from "../../lib/leetcodeApi";
+import { useLeetCodeData } from "../../lib/useLeetCodeData";
 
-const calendars: Record<string, Record<string, number>> = snapshot.years;
-const mergedCalendar: Record<string, number> = {
-  ...calendars["2025"],
-  ...calendars["2026"],
-};
-const years = Object.keys(calendars).sort().reverse();
 const dayMs = 86400000;
-const EARLIEST_RECORDED_2025 = "2025-05-29";
-const PROFILE_URL = "https://leetcode.com/u/AnishGupta_0708/";
 
 const palette = [
   "#241d3e", // 0 submissions: dark violet
@@ -20,12 +13,6 @@ const palette = [
   "#d7c6ff", // 6+ submissions
 ] as const;
 
-const difficulties = [
-  { label: "Easy", count: snapshot.counts.Easy, color: "#2dd4bf" },
-  { label: "Medium", count: snapshot.counts.Medium, color: "#fbbf24" },
-  { label: "Hard", count: snapshot.counts.Hard, color: "#f87171" },
-] as const;
-
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 function formatDay(dateStr: string) {
@@ -33,6 +20,15 @@ function formatDay(dateStr: string) {
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function formatMonthYear(dateStr: string) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
+    month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
@@ -59,13 +55,33 @@ type MonthMark = {
   col: number;
 };
 
-function buildCalendarData(period: string) {
-  const snapshotTime = Date.parse(snapshot.date + "T00:00:00Z");
+function getEarliestRecorded(years: Record<string, Record<string, number>>) {
+  let earliestYear = "";
+  let earliestDate = "";
+  for (const year of Object.keys(years).sort()) {
+    const keys = Object.keys(years[year]).sort();
+    if (keys.length > 0) {
+      earliestYear = year;
+      earliestDate = keys[0];
+      break;
+    }
+  }
+  return { earliestYear, earliestDate };
+}
+
+function buildCalendarData(profile: LeetCodeData, period: string) {
+  const mergedCalendar: Record<string, number> = {};
+  for (const year of Object.keys(profile.years).sort()) {
+    Object.assign(mergedCalendar, profile.years[year]);
+  }
+  const { earliestYear, earliestDate } = getEarliestRecorded(profile.years);
+
+  const snapshotTime = Date.parse(profile.date + "T00:00:00Z");
   let startTime: number;
   let endTime: number;
 
   if (period === "rolling") {
-    endTime = snapshotTime;
+    endTime = (mergedCalendar[profile.date] ?? 0) > 0 ? snapshotTime : snapshotTime - dayMs;
     startTime = endTime - 364 * dayMs;
   } else {
     const y = Number(period);
@@ -75,7 +91,7 @@ function buildCalendarData(period: string) {
   }
 
   const offset = new Date(startTime).getUTCDay();
-  const totalDays = Math.floor((endTime - startTime) / dayMs) + 1;
+  const totalDays = Math.max(1, Math.floor((endTime - startTime) / dayMs) + 1);
   const totalWeeks = Math.ceil((offset + totalDays) / 7);
 
   const cells: DayCell[] = [];
@@ -90,10 +106,11 @@ function buildCalendarData(period: string) {
     const dt = new Date(t);
     const col = 2 + Math.floor((offset + i) / 7);
     const row = 2 + ((offset + i) % 7);
-    const unavailable = period === "2025" && dateStr < EARLIEST_RECORDED_2025;
+    const unavailable =
+      Boolean(earliestDate) && period === earliestYear && dateStr < earliestDate;
     const count = unavailable
       ? 0
-      : (period === "rolling" ? mergedCalendar[dateStr] : calendars[period]?.[dateStr]) ?? 0;
+      : (period === "rolling" ? mergedCalendar[dateStr] : profile.years[period]?.[dateStr]) ?? 0;
 
     if (!unavailable && count > 0) {
       activeDaysCount += 1;
@@ -113,11 +130,30 @@ function buildCalendarData(period: string) {
     cells.push({ date: dateStr, count, unavailable, col, row });
   }
 
-  return { cells, months, totalWeeks, activeDaysCount, totalSubmissions };
+  return {
+    cells,
+    months,
+    totalWeeks,
+    activeDaysCount,
+    totalSubmissions,
+    startDate: iso(startTime),
+    endDate: iso(endTime),
+    earliestYear,
+    earliestDate,
+  };
 }
 
-function SolvedDonut() {
-  const total = snapshot.counts.All;
+function getDifficulties(counts: LeetCodeCounts) {
+  return [
+    { label: "Easy", count: counts.Easy, color: "#2dd4bf" },
+    { label: "Medium", count: counts.Medium, color: "#fbbf24" },
+    { label: "Hard", count: counts.Hard, color: "#f87171" },
+  ] as const;
+}
+
+function SolvedDonut({ counts }: { counts: LeetCodeCounts }) {
+  const total = counts.All;
+  const difficulties = getDifficulties(counts);
   const radius = 60;
   const circumference = 2 * Math.PI * radius;
   const gap = 4.5;
@@ -125,7 +161,7 @@ function SolvedDonut() {
 
   let offset = 0;
   const arcs = difficulties.map((item) => {
-    const length = (item.count / total) * usable;
+    const length = total > 0 ? (item.count / total) * usable : 0;
     const currentOffset = offset;
     offset += length + gap;
     return { ...item, length, offset: currentOffset };
@@ -137,7 +173,7 @@ function SolvedDonut() {
         className="solved-donut"
         viewBox="0 0 156 156"
         role="img"
-        aria-label={`${total} solved problems: ${snapshot.counts.Easy} Easy, ${snapshot.counts.Medium} Medium, ${snapshot.counts.Hard} Hard`}
+        aria-label={`${total} solved problems: ${counts.Easy} Easy, ${counts.Medium} Medium, ${counts.Hard} Hard`}
       >
         <circle
           cx="78"
@@ -182,6 +218,7 @@ function Calendar({
   const defaultIdx = Math.max(0, data.cells.length - 1);
   const [selected, setSelected] = useState(defaultIdx);
   const activeCell = data.cells[Math.min(selected, data.cells.length - 1)];
+  const earliestText = data.earliestDate ? formatDay(data.earliestDate) : "";
 
   function navigate(e: KeyboardEvent<HTMLButtonElement>, i: number) {
     const steps: Record<string, number> = {
@@ -229,7 +266,7 @@ function Calendar({
           ))}
           {data.cells.map((cell, i) => {
             const label = cell.unavailable
-              ? `${formatDay(cell.date)} · No snapshot data prior to May 29, 2025`
+              ? `${formatDay(cell.date)} · No recorded activity prior to ${earliestText}`
               : `${formatDay(cell.date)} · ${cell.count} ${cell.count === 1 ? "submission" : "submissions"}`;
             const level = getLevel(cell.count);
             return (
@@ -258,7 +295,7 @@ function Calendar({
       <div className="calendar-foot">
         <output aria-live="polite">
           {activeCell?.unavailable
-            ? `${formatDay(activeCell.date)} · Prior to recorded snapshot (May 29, 2025)`
+            ? `${formatDay(activeCell.date)} · Prior to first recorded activity (${earliestText})`
             : `${formatDay(activeCell.date)} · ${activeCell.count} ${activeCell.count === 1 ? "submission" : "submissions"}`}
         </output>
         <div className="calendar-legend" aria-label="Activity scale from less to more">
@@ -274,37 +311,66 @@ function Calendar({
 }
 
 export function PracticeSnapshot() {
-  const [period, setPeriod] = useState("rolling");
-  const calendarData = useMemo(() => buildCalendarData(period), [period]);
+  const { data: profile, status, refresh } = useLeetCodeData();
+  const availableYears = useMemo(
+    () => Object.keys(profile.years).sort().reverse(),
+    [profile.years],
+  );
+  const [selectedPeriod, setSelectedPeriod] = useState("rolling");
+  const period =
+    selectedPeriod === "rolling" || availableYears.includes(selectedPeriod)
+      ? selectedPeriod
+      : "rolling";
+
+  const calendarData = useMemo(
+    () => buildCalendarData(profile, period),
+    [profile, period],
+  );
+  const difficulties = useMemo(() => getDifficulties(profile.counts), [profile.counts]);
 
   const periodSubtitle =
+    period === calendarData.earliestYear && calendarData.earliestDate
+      ? `${calendarData.totalSubmissions} submissions · ${calendarData.activeDaysCount} active days (from ${formatDay(calendarData.earliestDate)})`
+      : `${calendarData.totalSubmissions} submissions · ${calendarData.activeDaysCount} active days (${formatDay(calendarData.startDate)} – ${formatDay(calendarData.endDate)})`;
+
+  const submissionsPeriodLabel =
     period === "rolling"
-      ? `${calendarData.totalSubmissions} submissions across ${calendarData.activeDaysCount} active days (Nov 30, 2025 – Nov 29, 2026)`
-      : period === "2026"
-        ? `${calendarData.totalSubmissions} submissions across ${calendarData.activeDaysCount} active days (Jan 1 – Nov 29, 2026)`
-        : `${calendarData.totalSubmissions} submissions across ${calendarData.activeDaysCount} active days (recorded from May 29, 2025)`;
+      ? "Past 12 months"
+      : period === calendarData.earliestYear && calendarData.earliestDate
+        ? `${formatMonthYear(calendarData.earliestDate)} – ${formatMonthYear(calendarData.endDate)}`
+        : `${formatMonthYear(calendarData.startDate).replace(/ \d{4}$/, "")} – ${formatMonthYear(calendarData.endDate)}`;
+
+  const syncLabel =
+    profile.source === "live"
+      ? status === "loading"
+        ? "Syncing live stats…"
+        : `Live · Updated ${formatDay(profile.date)}`
+      : status === "loading"
+        ? `Snapshot · ${formatDay(profile.date)} (checking live…)`
+        : `Snapshot · ${formatDay(profile.date)} (live sync unavailable)`;
 
   return (
     <section className="chapter practice" aria-label="LeetCode problem-solving dashboard">
       <div className="practice-header">
         <div>
           <small>PROBLEM SOLVING · LEETCODE</small>
-          <h1>Learning to Think</h1>
+          <h1>How I practice</h1>
         </div>
         <a
           className="profile-chip"
-          href={PROFILE_URL}
+          href={LEETCODE_PROFILE_URL}
           target="_blank"
           rel="noreferrer"
         >
-          <span>AnishGupta_0708</span>
+          <span>{LEETCODE_USERNAME}</span>
           <ExternalLink size={14} aria-hidden="true" />
         </a>
       </div>
 
+      <p>On LeetCode, I compare ways to solve the same problem. I look for cases that break my first solution and check how much time and memory each version needs.</p>
       <div className="practice-top">
         <div className="solved-card">
-          <SolvedDonut />
+          <SolvedDonut counts={profile.counts} />
           <dl className="difficulty">
             {difficulties.map(({ label, count, color }) => (
               <div key={label}>
@@ -324,15 +390,15 @@ export function PracticeSnapshot() {
               <Trophy size={16} aria-hidden="true" />
               <span>Contest rating</span>
             </div>
-            <strong>{snapshot.rating.toLocaleString("en-US")}</strong>
-            <small>{snapshot.contests} contests</small>
+            <strong>{profile.rating.toLocaleString("en-US")}</strong>
+            <small>{profile.contests} contests</small>
           </div>
           <div className="metric-card">
             <div className="metric-top">
               <CalendarDays size={16} aria-hidden="true" />
               <span>Active days</span>
             </div>
-            <strong>{snapshot.activeDays}</strong>
+            <strong>{profile.activeDays}</strong>
             <small>Past 12 months</small>
           </div>
           <div className="metric-card">
@@ -341,13 +407,7 @@ export function PracticeSnapshot() {
               <span>Submissions</span>
             </div>
             <strong>{calendarData.totalSubmissions}</strong>
-            <small>
-              {period === "rolling"
-                ? "Past 12 months"
-                : period === "2026"
-                  ? "Jan – Nov 2026"
-                  : "May – Dec 2025"}
-            </small>
+            <small>{submissionsPeriodLabel}</small>
           </div>
         </div>
       </div>
@@ -363,10 +423,10 @@ export function PracticeSnapshot() {
             <select
               aria-label="Submission activity period"
               value={period}
-              onChange={(e) => setPeriod(e.target.value)}
+              onChange={(e) => setSelectedPeriod(e.target.value)}
             >
               <option value="rolling">Past year</option>
-              {years.map((y) => (
+              {availableYears.map((y) => (
                 <option key={y} value={y}>
                   {y}
                 </option>
@@ -374,14 +434,33 @@ export function PracticeSnapshot() {
             </select>
           </label>
         </div>
-        <Calendar key={period} period={period} data={calendarData} />
+        <Calendar key={`${period}-${profile.date}`} period={period} data={calendarData} />
       </div>
 
       <footer>
-        <a href={PROFILE_URL} target="_blank" rel="noreferrer">
+        <a href={LEETCODE_PROFILE_URL} target="_blank" rel="noreferrer">
           View LeetCode Profile <ExternalLink size={13} aria-hidden="true" />
         </a>
-        <span>Snapshot · {formatDay(snapshot.date)}</span>
+        <div className="practice-sync">
+          <span
+            className={`sync-status${profile.source === "live" ? " is-live" : ""}${status === "loading" ? " is-loading" : ""}`}
+            aria-live="polite"
+          >
+            <i aria-hidden="true" />
+            {syncLabel}
+          </span>
+          <button
+            type="button"
+            className="sync-refresh"
+            onClick={() => void refresh(true)}
+            disabled={status === "loading"}
+            aria-label="Refresh live LeetCode stats"
+            title="Refresh live LeetCode stats"
+          >
+            <RefreshCw size={12} aria-hidden="true" />
+            <span>Refresh</span>
+          </button>
+        </div>
       </footer>
     </section>
   );

@@ -1,7 +1,7 @@
 import { Html, Line } from "@react-three/drei";
 import { ArrowUpRight, Github, Linkedin } from "lucide-react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as T from "three";
 import { resume, type Neuron } from "../../data/portfolioData";
 import { contactLinks } from "../../data/catalog";
@@ -18,15 +18,15 @@ export function ChapterText({
   if (node.id === "identity") {
     return (
       <article className="chapter story intro-copy">
-        <small>INPUT LAYER · NEURON 01</small>
-        <p className="intro-greeting">Hello, I'm</p>
+        <small>ABOUT ME</small>
+        <p className="intro-greeting">Hi, I’m</p>
         <h1>Anish Gupta.</h1>
-        <p className="intro-role">Aspiring AI Engineer</p>
+        <p className="intro-role">AI and backend development</p>
         <p className="story-lead">
-          I'm a B.Tech student in Electronics and Computer Science at Ramdeobaba University.
+          I study Electronics and Computer Science at Ramdeobaba University in Nagpur.
         </p>
         <p>
-          My journey began with C programming, progressed through Android and backend development, and now continues into the world of artificial intelligence.
+          I started with C, then built Android apps and the services behind them. Now I’m exploring how to check whether AI answers match their sources.
         </p>
         <div className="chapter-links icon-links intro-links">
           {contactLinks
@@ -297,12 +297,42 @@ export default function NeuronInterior({
     () => center.clone().addScaledVector(viewDirection, insideDistance),
     [center],
   );
+  const stacked = size.width < 1100;
+  const invalidate = useThree(state => state.invalidate);
+  const unitsPerPixel = 2 * insideDistance * Math.tan(T.MathUtils.degToRad(21)) / size.height;
+  const up = useMemo(() => new T.Vector3(0, 1, 0).projectOnPlane(viewDirection).normalize(), []);
+
+  // Keep the glyph just above the actual card, including after a font loads
+  // or a visitor opens a disclosure. The card is centered by drei's Html.
+  const measureCard = useCallback((element: HTMLDivElement | null) => {
+    root.current = element;
+    if (!element) return;
+    const place = () => {
+      if (!model.current) return;
+      const shift = parseFloat(getComputedStyle(element).translate.split(" ")[1]) || 0;
+      const cardTop = (size.height - element.offsetHeight) / 2 + shift;
+      const available = cardTop - (stacked ? 54 : 0);
+      const radius = Math.min(stacked ? 30 : 40, (available - 18) / 2.2);
+      const offset = cardTop - radius - 10;
+      model.current.position.copy(up).multiplyScalar((size.height / 2 - offset) * unitsPerPixel);
+      model.current.scale.setScalar(Math.max(0, radius) * unitsPerPixel);
+      invalidate();
+    };
+    const observer = new ResizeObserver(place);
+    observer.observe(element);
+    place();
+    return () => {
+      observer.disconnect();
+      root.current = null;
+    };
+  }, [invalidate, size.height, stacked, unitsPerPixel, up]);
   const narrow = size.width < 640;
   const width = Math.min(narrow ? size.width - 72 : 580, size.width * 0.8);
   useEffect(() => {
     alpha.current = 0;
     if (root.current) root.current.style.opacity = "0";
   }, [node]);
+
   useFrame(({ camera, clock }, dt) => {
     const distance = camera.position.distanceTo(target);
     const amount = leaving
@@ -311,13 +341,14 @@ export default function NeuronInterior({
     alpha.current = reduced
       ? amount
       : T.MathUtils.damp(alpha.current, amount, 12, dt);
+    if (amount > 0 && alpha.current < 0.999 && !leaving) invalidate();
     if (root.current) {
       root.current.style.opacity = String(alpha.current);
       root.current.style.pointerEvents = alpha.current > 0.75 ? "auto" : "none";
       root.current.inert = alpha.current < 0.75;
     }
     if (model.current) {
-      model.current.visible = amount > 0.01;
+      model.current.visible = amount > 0.75 && (!stacked || size.height >= 540);
       model.current.rotation.y = reduced
         ? 0
         : Math.sin(clock.elapsedTime * 0.55) * 0.5;
@@ -325,7 +356,7 @@ export default function NeuronInterior({
   });
   return (
     <group position={node.position}>
-      <group ref={model} position={[0, 0.062, 0]} scale={0.017}>
+      <group ref={model}>
         <Glyph kind={node.model} color={node.color} />
         {node.layer === "Skills" && (
           <points>
@@ -346,12 +377,15 @@ export default function NeuronInterior({
       </group>
       <Html
         center
-        position={[0, -0.011, 0]}
+        position={[0, 0, 0]}
         zIndexRange={[12, 1]}
       >
         <div
-          ref={root}
+          ref={measureCard}
           className="sphere-copy"
+          tabIndex={0}
+          aria-label={node.title}
+          role="region"
           data-neuron={node.id}
           style={
             { width, opacity: 0, "--hue": node.color } as React.CSSProperties

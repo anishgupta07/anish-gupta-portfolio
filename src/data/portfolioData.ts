@@ -1,4 +1,4 @@
-import { projects, contactLinks } from "./catalog";
+import { projects, orderedProjects, projectRank, contactLinks } from "./catalog";
 export type Point = [number, number, number];
 export type Layer = "Input" | "Skills" | "Projects" | "Output";
 type Core = {
@@ -27,25 +27,25 @@ const skills: [string, string, Point, string[], string, string, string][] = [
     "C Programming",
     [-0.98,0.83,0.5],
     ["Control statements","Loops","Functions","Arrays"],
-    "C was where I first learned to turn a problem into a sequence of steps. Loops, functions and arrays let me test those steps on real inputs.",
+    "I started with small C programs. To find the largest number in a list, for example, I could loop through an array and keep track of the biggest value I’d seen so far.",
     "polyhedron",
-    "My First Lines of Code",
+    "My first programs in C",
   ],
   [
     "algorithms",
-    "Java and OOP",
+    "Java and objects",
     [-0.74,0.34,-0.44],
     ["Classes and objects","Encapsulation","Inheritance","Polymorphism","Abstraction"],
-    "In Java, I learned to group data and behavior into classes. Working with objects helped me decide what a component should expose and what it should keep private.",
+    "Java taught me how to organize a bigger program. A seat, for example, can keep track of its own availability. Other parts of the app can ask to book it without changing that state directly.",
     "tree",
-    "Learning to Structure Code",
+    "How I organize code in Java",
   ],
   [
     "ml",
     "Kotlin and Android",
     [-0.98,-0.36,0.45],
     ["Jetpack Compose","Navigation","Coroutines and Flow","MVVM","Room","Retrofit","Firebase","Dagger Hilt"],
-    "Building Android apps in Kotlin connected code to something I could use. I practiced moving between screens, saving notes locally and updating the UI when data arrived.",
+    "I built a notes app in Kotlin. That meant figuring out what should happen when I saved a note, switched screens or reopened the app without an internet connection.",
     "scatter",
     "From Code to Applications",
   ],
@@ -54,7 +54,7 @@ const skills: [string, string, Point, string[], string, string, string][] = [
     "Spring Boot Backend",
     [-0.28,1.04,-0.14],
     ["REST APIs","Repositories","Spring Data JPA","SQL","JWT authentication","Exception handling"],
-    "Building mobile screens made me curious about the server behind them. I used Java and Spring Boot to follow a request from a controller through a service to a SQL database.",
+    "What happens after someone taps Book? I used Spring Boot to check the request, apply the booking rules and save the reservation in PostgreSQL.",
     "lattice",
     "Behind the Interface",
   ],
@@ -63,7 +63,7 @@ const skills: [string, string, Point, string[], string, string, string][] = [
     "Machine Learning",
     [-0.15,0.31,0.68],
     ["Python","NumPy","Pandas","Scikit-learn","Exploratory analysis","Preprocessing","Training and evaluation"],
-    "I’m learning how to turn raw data into a prediction. Preparing features and testing a model on held-out examples help me see which patterns carry over.",
+    "How do I know if a model has learned something useful? I set aside some examples before training, then check how well the model predicts those unseen cases.",
     "agent",
     "Learning from Data",
   ],
@@ -72,7 +72,7 @@ const skills: [string, string, Point, string[], string, string, string][] = [
     "Deep Learning",
     [-0.3,-0.58,-0.39],
     ["PyTorch","Activations","Forward propagation","Backpropagation","Optimization","CNNs","Evaluation"],
-    "Alongside machine learning, I’m exploring how a network learns representations. I follow an input forward, then trace how an error changes the weights during training.",
+    "I use PyTorch to see how a neural network learns from mistakes. It makes a prediction, measures the error and adjusts the strength of its connections before trying again.",
     "services",
     "Understanding Neural Networks",
   ],
@@ -81,7 +81,7 @@ const skills: [string, string, Point, string[], string, string, string][] = [
     "Generative AI",
     [0.43,0.88,0.37],
     ["Large language models","Prompt engineering","Embeddings","Vector search","RAG","LangChain"],
-    "I’m exploring how a language model answers a question and how retrieving a relevant passage changes its response. Lecture transcripts gave me a concrete way to study this.",
+    "In NotesGen AI, the tutor looks up the relevant part of a lecture before it answers. That approach is called retrieval-augmented generation, or RAG.",
     "cluster",
     "Exploring Language Models",
   ],
@@ -90,7 +90,7 @@ const skills: [string, string, Point, string[], string, string, string][] = [
     "Agentic AI",
     [0.38,0.15,-0.57],
     ["LangChain","LangGraph","Tool calling","Adaptive and corrective RAG","Hybrid retrieval","Structured outputs","Human-in-the-loop"],
-    "I’m learning how a model chooses a tool, uses the result and decides what to do next. My projects explore when to check an answer or pause for human approval.",
+    "Sometimes a model needs a tool to answer a question. In Voyagent, it checks travel options and drafts a plan. The person planning the trip decides whether to go ahead.",
     "android",
     "Exploring Intelligent Agents",
   ],
@@ -126,7 +126,7 @@ const demos: [
     "GenomeDL — Multimodal Deep Learning",
     [1.04, 0.26, 0.62],
     ["programming", "ml", "dl"],
-    ["Encode", "Fuse", "Evaluate"],
+    ["Prepare data", "Combine", "Test"],
     [
       "Protein representations and variant annotations enter the pipeline.",
       "FusionResNet combines the modalities.",
@@ -137,7 +137,7 @@ const demos: [
     "NotesGen AI",
     [0.96, -0.52, -0.41],
     ["programming", "dl", "agents", "backend"],
-    ["Ingest", "Summarize", "Retrieve"],
+    ["Transcribe", "Summarize", "Ask"],
     [
       "A lecture transcript is divided into manageable sections.",
       "A language model produces structured study notes.",
@@ -148,7 +148,7 @@ const demos: [
     "CineBook — Concurrent Seat Booking System",
     [1.73, 0.58, 0.31],
     ["programming", "algorithms", "backend", "systems", "devops"],
-    ["Request", "Lock", "Commit"],
+    ["Pick a seat", "Lock", "Book"],
     [
       "A reservation request carries an idempotency key.",
       "The service locks the selected seat inside a transaction.",
@@ -236,7 +236,7 @@ export const neurons: Neuron[] = [
     description: projects[i].summary,
     url: projects[i].url,
     model: ["agent", "lattice", "education", "cluster", "android", "goal"][i],
-  })),
+  })).sort((a, b) => projectRank(a.heading) - projectRank(b.heading)),
   {
     id: "resume",
     title: "Resume",
@@ -244,18 +244,18 @@ export const neurons: Neuron[] = [
     layer: "Output",
     position: [-1.42, -0.7, 0.66],
     color: "#68f2bf",
-    description: "I’m exploring artificial intelligence while strengthening my software development fundamentals through projects and problem solving.",
+    description: "I’ve put together a resume for each role. Pick one below, or email me if you’d like to talk about a project.",
     tags: [],
     model: "document",
   },
 ];
 export const resume = {
   name: "Anish Gupta",
-  role: "B.Tech student exploring software development and AI",
+  role: "AI and backend development",
   education:
     "B.Tech in Electronics and Computer Science, Ramdeobaba University",
   skills: skills.map((s) => ({ title: s[1], tools: s[3] })),
-  projects: projects.map((p) => ({
+  projects: orderedProjects.map((p) => ({
     name: p.name,
     summary: p.summary,
     url: p.url,
