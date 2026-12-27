@@ -75,12 +75,6 @@ export default function BrainScene({
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
-  const [moving, setMoving] = useState(true);
-  useEffect(() => {
-    setMoving(true);
-    const timer = window.setTimeout(() => setMoving(false), reduced ? 250 : 1800);
-    return () => window.clearTimeout(timer);
-  }, [stop, reduced, compact]);
   const [interior, setInterior] = useState(stop);
   useEffect(() => {
     if (!stop || !interior || reduced) {
@@ -90,7 +84,7 @@ export default function BrainScene({
     const timer = window.setTimeout(() => setInterior(stop), 220);
     return () => window.clearTimeout(timer);
   }, [stop, interior, reduced]);
-  const animate = !hidden && !paused && !reduced && (moving || (!stop && !light));
+  const animate = !hidden && !paused && !reduced;
   return (
     <Boundary fail={fail}>
       <Canvas
