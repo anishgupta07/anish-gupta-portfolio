@@ -1,6 +1,7 @@
 import { defineConfig, type Connect } from "vite";
 import react from "@vitejs/plugin-react";
-import { fetchLeetCodeProfile, LEETCODE_USERNAME } from "./src/lib/leetcodeApi";
+// @ts-expect-error Standalone Vercel ESM handler (.mjs) intentionally lives in api/ with no package.json "type": "module"
+import { GET as leetcodeGET } from "./api/leetcode.mjs";
 
 function leetcodeMiddleware(): Connect.NextHandleFunction {
   let cached: { body: string; at: number } | null = null;
@@ -24,19 +25,21 @@ function leetcodeMiddleware(): Connect.NextHandleFunction {
 
     if (!force && cached && Date.now() - cached.at < ttlMs) {
       res.statusCode = 200;
-      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.setHeader("Cache-Control", "public, max-age=300");
       res.end(cached.body);
       return;
     }
 
     try {
-      const data = await fetchLeetCodeProfile(LEETCODE_USERNAME);
-      const body = JSON.stringify(data);
-      cached = { body, at: Date.now() };
-      res.statusCode = 200;
-      res.setHeader("Content-Type", "application/json");
-      res.setHeader("Cache-Control", force ? "no-store" : "public, max-age=300");
+      const apiRes: Response = await leetcodeGET(new Request(url.toString()));
+      const body = await apiRes.text();
+      if (apiRes.ok) {
+        cached = { body, at: Date.now() };
+      }
+      res.statusCode = apiRes.status;
+      res.setHeader("Content-Type", apiRes.headers.get("content-type") ?? "application/json");
+      res.setHeader("Cache-Control", force || !apiRes.ok ? "no-store" : "public, max-age=300");
       res.end(body);
     } catch (err) {
       console.error("Vite /api/leetcode failed:", err);
